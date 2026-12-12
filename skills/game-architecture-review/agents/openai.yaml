@@ -1,4 +1,4 @@
 interface:
   display_name: "Game Architecture Review"
   short_description: "Review game design and architecture coverage"
-  default_prompt: "Use $game-architecture-review to trace this game system from requirements to implementation and tests."
+  default_prompt: "Trace this game system from design requirements through implementation and tests."

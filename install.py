@@ -1,4 +1,4 @@
-"""Link the bundled skills into one of Codex's skill discovery directories."""
+"""Link the bundled skills into an agent skill discovery directory."""
 
 import argparse
 from pathlib import Path
@@ -19,19 +19,22 @@ def selected_skills(profile: str) -> list[Path]:
     return skills
 
 
-def install(destination: Path, profile: str) -> None:
+def install(destination: Path, profile: str, replace_symlinks: bool = False) -> None:
     destination = destination.expanduser().resolve()
     skills = selected_skills(profile)
     if not skills:
         raise ValueError("No bundled skills found. Run this script from a complete Git checkout.")
 
     missing = []
+    replaced = []
     conflicts = []
     for source in skills:
         link = destination / source.name
         if link.is_symlink() and link.resolve() == source:
             continue
-        if link.is_symlink() or link.exists():
+        if link.is_symlink() and replace_symlinks:
+            replaced.append((link, source))
+        elif link.is_symlink() or link.exists():
             conflicts.append(link)
         else:
             missing.append((link, source))
@@ -41,19 +44,34 @@ def install(destination: Path, profile: str) -> None:
         raise ValueError(f"Existing entries need attention before linking this profile:\n{paths}")
 
     destination.mkdir(parents=True, exist_ok=True)
+    for link, source in replaced:
+        link.unlink()
+        link.symlink_to(source, target_is_directory=True)
     for link, source in missing:
         link.symlink_to(source, target_is_directory=True)
 
-    print(f"Linked {len(missing)} skills in {destination} ({len(skills) - len(missing)} already linked).")
+    already = len(skills) - len(missing) - len(replaced)
+    if replaced:
+        print(
+            f"Linked {len(missing)} and relinked {len(replaced)} skills in {destination} "
+            f"({already} already linked)."
+        )
+    else:
+        print(f"Linked {len(missing)} skills in {destination} ({already} already linked).")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", choices=("all", "openarcanum", "sbgame"), default="all")
     parser.add_argument("--dest", type=Path, default=Path.home() / ".agents" / "skills")
+    parser.add_argument(
+        "--replace-symlinks",
+        action="store_true",
+        help="Update existing symlinks in the destination directory to point to this checkout.",
+    )
     args = parser.parse_args()
     try:
-        install(args.dest, args.profile)
+        install(args.dest, args.profile, replace_symlinks=args.replace_symlinks)
     except (OSError, RuntimeError, ValueError) as error:
         parser.exit(1, f"{error}\n")
 

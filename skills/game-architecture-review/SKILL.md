@@ -6,7 +6,7 @@ license: MIT
 
 # Game architecture review
 
-Adapted from the Claude Code Game Studios `architecture-review` workflow for Codex and repositories with their own document and test layouts.
+Adapted from the Claude Code Game Studios `architecture-review` workflow for AI coding agents and repositories with their own document and test layouts.
 
 1. Find the project’s current game design, architecture decisions, engine and renderer versions, supported platforms, and relevant tests or playtest records. For a focused review, inspect the named mechanic and the systems it depends on.
 2. Trace each material design requirement to its owning system or decision, implementation entry point, and evidence. Cite file paths and identify the step at which the trace ends. Distinguish design gaps, implementation gaps, and verification gaps.
