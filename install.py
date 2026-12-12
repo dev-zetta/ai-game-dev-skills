@@ -1,6 +1,7 @@
-"""Link the bundled skills into an Antigravity / agent skill discovery directory."""
+"""Link or copy the bundled skills into an Antigravity / agent skill discovery directory."""
 
 import argparse
+import shutil
 from pathlib import Path
 
 
@@ -19,11 +20,18 @@ CORE_SKILLS = frozenset({
     "webgpu-webgl-vulkan-optimization",
 })
 
+OPENNOX_SKILLS = frozenset({
+    "nox-reimplementation",
+    "opennox-smoke-verify",
+    "opennox-renderer-diagnostics",
+    "opennox-release-qualification",
+})
+
 ENGINE_PROFILES: dict[str, callable] = {
     "core": lambda name: False,
     "openarcanum": lambda name: name.startswith("pixijs"),
     "sbgame": lambda name: name == "sbgame-renderer-profiling",
-    "opennox": lambda name: name in {"nox-reimplementation", "opennox-smoke-verify"},
+    "opennox": lambda name: name in OPENNOX_SKILLS,
     "uniginex": lambda name: name == "heavenbench-verify",
     "tes3mp": lambda name: name == "mwnet-release-validation",
 }
@@ -50,7 +58,7 @@ def selected_skills(profile: str, engine_only: bool = False) -> list[Path]:
     return skills
 
 
-def update_git_exclude(destination: Path, linked_names: list[str]) -> None:
+def update_git_exclude(destination: Path, managed_names: list[str]) -> None:
     current = destination
     git_dir = None
     for candidate in (current, *current.parents):
@@ -69,7 +77,7 @@ def update_git_exclude(destination: Path, linked_names: list[str]) -> None:
     exclude_file.parent.mkdir(parents=True, exist_ok=True)
     existing_lines = exclude_file.read_text(encoding="utf-8").splitlines() if exclude_file.exists() else []
     existing_set = set(existing_lines)
-    entries = [f"/{rel_dest}/{name}" for name in sorted(linked_names)]
+    entries = [f"/{rel_dest}/{name}" for name in sorted(managed_names)]
     to_add = [entry for entry in entries if entry not in existing_set]
     if not to_add:
         return
@@ -91,6 +99,8 @@ def install(
     skip_existing: bool = False,
     engine_only: bool = False,
     git_exclude: bool = False,
+    copy: bool = False,
+    overwrite: bool = False,
 ) -> None:
     destination = destination.expanduser().resolve()
     skills = selected_skills(profile, engine_only=engine_only)
@@ -103,37 +113,49 @@ def install(
     already_linked = []
     conflicts = []
     for source in skills:
-        link = destination / source.name
-        if link.is_symlink() and link.resolve() == source:
+        target = destination / source.name
+        if not copy and target.is_symlink() and target.resolve() == source:
             already_linked.append(source.name)
             continue
-        if link.is_symlink() and replace_symlinks:
-            replaced.append((link, source))
-        elif link.is_symlink() or link.exists():
-            if skip_existing:
-                skipped.append(link)
+        if target.is_symlink() or target.exists():
+            if overwrite or (target.is_symlink() and (replace_symlinks or copy)):
+                replaced.append((target, source))
+            elif skip_existing:
+                skipped.append(target)
             else:
-                conflicts.append(link)
+                conflicts.append(target)
         else:
-            missing.append((link, source))
+            missing.append((target, source))
 
     if conflicts:
         paths = "\n".join(f"  {path}" for path in conflicts)
-        raise ValueError(f"Existing entries need attention before linking this profile:\n{paths}")
+        raise ValueError(f"Existing entries need attention before installing this profile:\n{paths}")
 
     destination.mkdir(parents=True, exist_ok=True)
-    for link, source in replaced:
-        link.unlink()
-        link.symlink_to(source, target_is_directory=True)
-    for link, source in missing:
-        link.symlink_to(source, target_is_directory=True)
+    for target, source in replaced:
+        if target.is_symlink() or target.is_file():
+            target.unlink()
+        else:
+            shutil.rmtree(target)
+        if copy:
+            shutil.copytree(source, target)
+        else:
+            target.symlink_to(source, target_is_directory=True)
+    for target, source in missing:
+        if copy:
+            shutil.copytree(source, target)
+        else:
+            target.symlink_to(source, target_is_directory=True)
 
-    parts = [f"Linked {len(missing)}"]
+    verb = "Copied" if copy else "Linked"
+    re_verb = "updated" if copy else "relinked"
+    parts = [f"{verb} {len(missing)}"]
     if replaced:
-        parts.append(f"relinked {len(replaced)}")
+        parts.append(f"{re_verb} {len(replaced)}")
     if skipped:
         parts.append(f"preserved {len(skipped)} existing")
-    print(f"{', '.join(parts)} skills in {destination} ({len(already_linked)} already linked).")
+    suffix = f" ({len(already_linked)} already linked)" if not copy else ""
+    print(f"{', '.join(parts)} skills in {destination}{suffix}.")
 
     if git_exclude:
         managed = [
@@ -149,6 +171,16 @@ def main() -> None:
     parser.add_argument("--profile", choices=PROFILES, default="all")
     parser.add_argument("--dest", type=Path, default=Path.home() / ".agents" / "skills")
     parser.add_argument(
+        "--copy",
+        action="store_true",
+        help="Copy real skill directories instead of creating symlinks (recommended for workspace .agents/skills so sandboxed agents can read them).",
+    )
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Replace existing skill directories or symlinks in the destination directory.",
+    )
+    parser.add_argument(
         "--replace-symlinks",
         action="store_true",
         help="Update existing symlinks in the destination directory to point to this checkout.",
@@ -156,17 +188,17 @@ def main() -> None:
     parser.add_argument(
         "--skip-existing",
         action="store_true",
-        help="Keep existing directories or symlinks in destination and link only missing skills.",
+        help="Keep existing directories or symlinks in destination and install only missing skills.",
     )
     parser.add_argument(
         "--engine-only",
         action="store_true",
-        help="Link only engine-specific skills for the selected profile (omit shared core skills).",
+        help="Install only engine-specific skills for the selected profile (omit shared core skills).",
     )
     parser.add_argument(
         "--git-exclude",
         action="store_true",
-        help="Add linked skill paths to the target repository's .git/info/exclude so git status stays clean.",
+        help="Add installed skill paths to the target repository's .git/info/exclude so git status stays clean.",
     )
     args = parser.parse_args()
     try:
@@ -177,6 +209,8 @@ def main() -> None:
             skip_existing=args.skip_existing,
             engine_only=args.engine_only,
             git_exclude=args.git_exclude,
+            copy=args.copy,
+            overwrite=args.overwrite,
         )
     except (OSError, RuntimeError, ValueError) as error:
         parser.exit(1, f"{error}\n")
