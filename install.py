@@ -20,6 +20,13 @@ CORE_SKILLS = frozenset({
     "webgpu-webgl-vulkan-optimization",
 })
 
+SBGAME_SKILLS = frozenset({
+    "sbgame-microprofiler",
+    "sbgame-playtest",
+    "sbgame-reimplementation",
+    "sbgame-renderer-profiling",
+})
+
 OPENNOX_SKILLS = frozenset({
     "nox-reimplementation",
     "opennox-smoke-verify",
@@ -30,7 +37,7 @@ OPENNOX_SKILLS = frozenset({
 ENGINE_PROFILES: dict[str, callable] = {
     "core": lambda name: False,
     "openarcanum": lambda name: name.startswith("pixijs"),
-    "sbgame": lambda name: name == "sbgame-renderer-profiling",
+    "sbgame": lambda name: name in SBGAME_SKILLS,
     "opennox": lambda name: name in OPENNOX_SKILLS,
     "uniginex": lambda name: name == "heavenbench-verify",
     "tes3mp": lambda name: name == "mwnet-release-validation",
