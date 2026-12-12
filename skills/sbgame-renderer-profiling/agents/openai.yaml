@@ -1,4 +1,0 @@
-interface:
-  display_name: "SBGame Renderer Profiling"
-  short_description: "Profile and compare SBGame renderer performance"
-  default_prompt: "Diagnose a slow six-car SBGame race and plan a controlled renderer comparison."
