@@ -8,7 +8,7 @@ Clone the repository to a stable directory on each PC (for example `~/dev/ai-gam
 
 ### Recommended setup (context-budget friendly)
 
-Link the 7 shared engine-agnostic skills globally into `~/.agents/skills`, and link each project's profile directly into `<project>/.agents/skills`. Workspace-level `.agents/skills` receive highest discovery priority in Antigravity (never evicted by global skill context-budget limits) while keeping engine-specific packs (such as the 26 PixiJS skills) out of unrelated C++ or Vulkan workspaces:
+Link the 10 shared engine-agnostic skills globally into `~/.agents/skills`, and link each project's profile directly into `<project>/.agents/skills`. Workspace-level `.agents/skills` receive highest discovery priority in Antigravity (never evicted by global skill context-budget limits) while keeping engine-specific packs (such as the 26 PixiJS skills) out of unrelated C++ or Vulkan workspaces:
 
 ```sh
 # 1. Global shared game-dev skills (~/.agents/skills)
@@ -25,7 +25,7 @@ python3 install.py --profile sbgame      --dest /path/to/sbgame/.agents/skills  
 - Pass `--git-exclude` when linking into a Git checkout so linked skill paths are added to `<project>/.git/info/exclude` without touching tracked `.gitignore` files.
 - Pass `--engine-only` when linking into `<project>/.agents/skills` if you want only that project's engine-specific skills in the workspace folder while relying on `~/.agents/skills` for `core`.
 - Pass `--replace-symlinks` after moving the clone to update existing symlinks.
-- **Antigravity Plugin alternative:** The repository root also ships a valid `plugin.json`, so cloning or symlinking the repo to `~/.gemini/config/plugins/ai-game-dev-skills` exposes all 38 skills as a single toggleable plugin in Antigravity Customizations (`customization://ai-game-dev-skills`).
+- **Antigravity Plugin alternative:** The repository root also ships a valid `plugin.json`, so cloning or symlinking the repo to `~/.gemini/config/plugins/ai-game-dev-skills` exposes all 41 skills as a single toggleable plugin in Antigravity Customizations (`customization://ai-game-dev-skills`).
 
 A later `git pull` updates all linked skills in place. On Windows, run `py -3 install.py` with Developer Mode or symlink permissions enabled.
 
@@ -33,13 +33,13 @@ A later `git pull` updates all linked skills in place. On Windows, run `py -3 in
 
 | Profile | Included skills | Purpose |
 |---|---|---|
-| `core` | `ai-behavior-trees-utility-ai`, `game-architecture-review`, `game-playtest`, `game-ui-frontend`, `performance-optimization`, `save-systems`, `web-game-foundations` | Shared engine-agnostic architecture, frame-time optimization, AI decision design, persistence, UI, and browser playtesting |
-| `openarcanum` | `core` + 26 `pixijs*` skills (`pixijs`, `pixijs-performance`, `pixijs-scene-core-concepts`, ...) | OpenArcanum PixiJS v8 renderer, scene graph, shaders/filters, assets, and migration |
+| `core` | `ai-behavior-trees-utility-ai`, `electron-game-runtime`, `game-architecture-review`, `game-playtest`, `game-ui-frontend`, `performance-optimization`, `save-systems`, `typescript-realtime-performance`, `web-game-foundations`, `webgpu-webgl-vulkan-optimization` | Shared engine-agnostic architecture, Electron runtime tuning, WebGPU/WebGL2/Vulkan & TypeScript V8 performance, AI decision design, persistence, UI, and browser playtesting |
+| `openarcanum` | `core` + 26 `pixijs*` skills (`pixijs`, `pixijs-performance`, `pixijs-scene-core-concepts`, ...) | OpenArcanum Electron/TypeScript/PixiJS v8 renderer, scene graph, shaders/filters, assets, and migration |
 | `sbgame` | `core` + `sbgame-renderer-profiling` | SBGame Electron renderer profiling and qualification on Babylon.js WebGPU and WebGL2 |
 | `opennox` | `core` + `nox-reimplementation`, `opennox-smoke-verify` | Original Nox 3-tier parity verification (`old/`, project-local Ghidra, isolated `Xephyr`+Wine) and `temp/`-isolated campaign/UDP/Electron smokes |
 | `uniginex` | `core` + `heavenbench-verify` | HeavenBench Filament `.mat` regeneration, CTest contract checks, serial Vulkan/OpenGL GPU smoke, 105 visual audit scenes, and tour profiling |
 | `tes3mp` | `core` + `mwnet-release-validation` | TES3MP / MWNet disk-backed scratch (`CI/with_disk_tmp.sh`), isolated Docker rendered gameplay, WAL/snapshot recovery, 16-peer/outage gates, and immutable release verdicts |
-| `all` | All 38 bundled skills | Full collection |
+| `all` | All 41 bundled skills | Full collection |
 
 Open the relevant game checkout when using an engine-specific skill. Each workflow delegates to that checkout's pinned runners, temp-storage wrappers, asset digests, and qualification thresholds without hardcoding machine paths. Robert Nystrom's *Game Programming Patterns* is a reference for game loops, event queues, data locality, dirty flags, and spatial partitioning. [Book contents](https://gameprogrammingpatterns.com/contents.html)
 
@@ -51,4 +51,4 @@ Open the relevant game checkout when using an engine-specific skill. Each workfl
 | All 26 official skills shipped with PixiJS 8.22.0 | [PixiJS v8.22.0 skill source](https://github.com/pixijs/pixijs/tree/5b41ee37fd36c61e089113345a8f12cf1c3323cf/skills) | [MIT](licenses/pixijs-MIT.txt) |
 | OpenAI Game Studio's web architecture, playtest, and UI skills (`web-game-foundations`, `game-playtest`, `game-ui-frontend`) | [OpenAI Game Studio source](https://github.com/openai/plugins/tree/981b02c0c44058b595f3b4180002c3ae3c806d40/plugins/game-studio) | [MIT](licenses/openai-game-studio-MIT.txt), as declared in the upstream plugin manifest |
 | Architecture review adaptation and profiling report ideas (`game-architecture-review`) | [Claude Code Game Studios source](https://github.com/Donchitos/Claude-Code-Game-Studios/tree/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/skills) | [MIT](licenses/claude-code-game-studios-MIT.txt) |
-| Original engine workflows (`sbgame-renderer-profiling`, `nox-reimplementation`, `opennox-smoke-verify`, `heavenbench-verify`, `mwnet-release-validation`) and installer | This repository | [MIT](LICENSE) |
+| Original shared & engine workflows (`electron-game-runtime`, `webgpu-webgl-vulkan-optimization`, `typescript-realtime-performance`, `sbgame-renderer-profiling`, `nox-reimplementation`, `opennox-smoke-verify`, `heavenbench-verify`, `mwnet-release-validation`) and installer | This repository | [MIT](LICENSE) |

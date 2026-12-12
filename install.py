@@ -8,12 +8,15 @@ REPO = Path(__file__).resolve().parent
 
 CORE_SKILLS = frozenset({
     "ai-behavior-trees-utility-ai",
+    "electron-game-runtime",
     "game-architecture-review",
     "game-playtest",
     "game-ui-frontend",
     "performance-optimization",
     "save-systems",
+    "typescript-realtime-performance",
     "web-game-foundations",
+    "webgpu-webgl-vulkan-optimization",
 })
 
 ENGINE_PROFILES: dict[str, callable] = {
