@@ -1,6 +1,7 @@
-"""Link or copy the bundled skills into an Antigravity / agent skill discovery directory."""
+"""Link or copy the bundled skills (and optional SSD storage rule) into agent discovery directories."""
 
 import argparse
+import re
 import shutil
 from pathlib import Path
 
@@ -15,6 +16,7 @@ CORE_SKILLS = frozenset({
     "game-ui-frontend",
     "performance-optimization",
     "save-systems",
+    "ssd-storage-conservation",
     "typescript-realtime-performance",
     "web-game-foundations",
     "webgpu-webgl-vulkan-optimization",
@@ -178,6 +180,45 @@ def install(
         update_git_exclude(destination, managed)
 
 
+def install_storage_rule(target: Path) -> None:
+    rule_source = REPO / "rules" / "ssd-storage-conservation.md"
+    if not rule_source.is_file():
+        raise ValueError(f"Bundled rule file not found: {rule_source}")
+    raw_rule = rule_source.read_text(encoding="utf-8")
+    match = re.search(
+        r"<!--\s*storage-policy:start\s*-->\n(.*?)\n<!--\s*storage-policy:end\s*-->",
+        raw_rule,
+        flags=re.DOTALL,
+    )
+    if not match:
+        raise ValueError(f"Missing storage-policy markers in {rule_source}")
+    policy_body = match.group(1)
+
+    target = target.expanduser()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if not target.exists():
+        target.write_text(raw_rule, encoding="utf-8")
+        print(f"Wrote storage rule to {target}.")
+        return
+
+    existing = target.read_text(encoding="utf-8")
+    pattern = re.compile(
+        r"(<!--\s*(?:codex-)?storage-policy:start\s*-->)\n.*?\n(<!--\s*(?:codex-)?storage-policy:end\s*-->)",
+        flags=re.DOTALL,
+    )
+    if pattern.search(existing):
+        updated = pattern.sub(lambda m: f"{m.group(1)}\n{policy_body}\n{m.group(2)}", existing, count=1)
+    else:
+        sep = "" if existing.endswith("\n\n") else ("\n" if existing.endswith("\n") else "\n\n")
+        updated = f"{existing}{sep}<!-- storage-policy:start -->\n{policy_body}\n<!-- storage-policy:end -->\n"
+
+    if updated != existing:
+        target.write_text(updated, encoding="utf-8")
+        print(f"Updated storage policy block in {target}.")
+    else:
+        print(f"Storage policy block already up to date in {target}.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", choices=PROFILES, default="all")
@@ -212,6 +253,14 @@ def main() -> None:
         action="store_true",
         help="Add installed skill paths to the target repository's .git/info/exclude so git status stays clean.",
     )
+    parser.add_argument(
+        "--install-rule",
+        action="append",
+        type=Path,
+        default=[],
+        metavar="FILE",
+        help="Create or update the <!-- storage-policy:start/end --> SSD wearout & space conservation rule block in FILE (may be passed multiple times, e.g. ~/.codex/AGENTS.md or ~/.gemini/config/plugins/codex-import/rules/codex.md).",
+    )
     args = parser.parse_args()
     try:
         install(
@@ -224,6 +273,8 @@ def main() -> None:
             copy=args.copy,
             overwrite=args.overwrite,
         )
+        for rule_target in args.install_rule:
+            install_storage_rule(rule_target)
     except (OSError, RuntimeError, ValueError) as error:
         parser.exit(1, f"{error}\n")
 
