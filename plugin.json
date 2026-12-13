@@ -1,7 +1,7 @@
 {
   "name": "ai-game-dev-skills",
   "displayName": "AI Game Dev Skills",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Portable game development skills and always-on storage rules for architecture, AI, save systems, playtesting, renderer performance, SSD wearout/storage conservation, and engine verification workflows (OpenArcanum, SBGame, OpenNox, Uniginex/HeavenBench, TES3MP/MWNet).",
   "repository": "https://github.com/dev-zetta/ai-game-dev-skills",
   "suggestedPrompts": [

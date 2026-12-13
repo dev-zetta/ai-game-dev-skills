@@ -36,6 +36,7 @@ SBGAME_SKILLS = frozenset({
 
 OPENNOX_SKILLS = frozenset({
     "nox-reimplementation",
+    "opennox-microprofiler",
     "opennox-smoke-verify",
     "opennox-renderer-diagnostics",
     "opennox-release-qualification",
