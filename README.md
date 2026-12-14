@@ -8,11 +8,11 @@ Clone the repository to a stable directory on each PC (for example `~/dev/ai-gam
 
 ### Recommended setup (Antigravity plugin + per-workspace engine profiles)
 
-Install the lean global Antigravity plugin (`core` profile = 28 shared skills + 16 game-dev subagents + always-on SSD storage rule + zero-dependency `game-dev-memory` MCP, plus optional project oracle/RE MCPs), and copy only each project's engine-specific skills into `<project>/.agents/skills`:
+Install the lean global Antigravity plugin (`core` profile = 29 shared skills + 16 game-dev subagents + always-on SSD storage rule + zero-dependency `game-dev-memory` & `cpp-clangd` MCPs, plus optional project oracle/RE MCPs), and copy only each project's engine-specific skills into `<project>/.agents/skills`:
 
 ```sh
 # 1. Global Antigravity plugin (~/.gemini/config/plugins/ai-game-dev-skills)
-#    Includes 28 core skills, 16 game-dev subagents, SSD storage rule, and game-dev-memory MCP.
+#    Includes 29 core skills, 16 game-dev subagents, SSD storage rule, and game-dev-memory + cpp-clangd MCPs.
 #    Optionally wire project-local Ghidra/Wine oracle & RE MCPs with --openarcanum-root / --sbgame-root / --opennox-root.
 python3 install.py --install-plugin --profile core \
   --openarcanum-root /path/to/Arcanum/OpenArcanum \
@@ -39,13 +39,13 @@ On Windows, run `py -3 install.py`.
 
 | Profile | Included skills | Purpose |
 |---|---|---|
-| `core` (28 skills) | **Game-dev (11):** `ai-behavior-trees-utility-ai`, `electron-game-runtime`, `game-architecture-review`, `game-playtest`, `game-ui-frontend`, `performance-optimization`, `save-systems`, `ssd-storage-conservation`, `typescript-realtime-performance`, `web-game-foundations`, `webgpu-webgl-vulkan-optimization`<br>**Curated ECC (17):** `agent-introspection-debugging`, `architecture-decision-records`, `conventional-commit-review`, `council`, `cpp-coding-standards`, `cpp-testing`, `docker-patterns`, `e2e-testing`, `error-handling`, `iterative-retrieval`, `production-audit`, `security-review`, `strategic-compact`, `tdd-workflow`, `unified-memory`, `verification-loop`, `vue-patterns` | Shared engine-agnostic architecture, Electron/WebGPU/Vulkan/V8 performance, SSD conservation, AI/saves/UI/playtesting, and lean ECC engineering workflows (C++ Core Guidelines & CTest/GTest, Vue 3, Docker, security & production audits, TDD, Playwright E2E, verification loop, memory vault, ADRs, commit review, strategic compaction) |
+| `core` (29 skills) | **Game-dev (12):** `ai-behavior-trees-utility-ai`, `cpp-fuzzing-sanitizers`, `electron-game-runtime`, `game-architecture-review`, `game-playtest`, `game-ui-frontend`, `performance-optimization`, `save-systems`, `ssd-storage-conservation`, `typescript-realtime-performance`, `web-game-foundations`, `webgpu-webgl-vulkan-optimization`<br>**Curated ECC (17):** `agent-introspection-debugging`, `architecture-decision-records`, `conventional-commit-review`, `council`, `cpp-coding-standards`, `cpp-testing`, `docker-patterns`, `e2e-testing`, `error-handling`, `iterative-retrieval`, `production-audit`, `security-review`, `strategic-compact`, `tdd-workflow`, `unified-memory`, `verification-loop`, `vue-patterns` | Shared engine-agnostic architecture, Electron/WebGPU/Vulkan/V8 performance, C++ fuzzing & sanitizers, SSD conservation, AI/saves/UI/playtesting, and lean ECC engineering workflows (C++ Core Guidelines & CTest/GTest, Vue 3, Docker, security & production audits, TDD, Playwright E2E, verification loop, memory vault, ADRs, commit review, strategic compaction) |
 | `openarcanum` | `core` + `arcanum-oracle-audit`, `openarcanum-smoke-verify`, and 26 `pixijs*` skills (with concise frontmatter descriptions) | OpenArcanum Arcanum 1.0.7.4 Ghidra 12.1.4 + Wine 11.0 800×600 Oracle parity audit, `local-tmp` V8/prlimit memory-capped test isolation, 3-lane MicroProfiler, clean-profile AppImage qualification, and PixiJS v8 renderer workflows |
 | `sbgame` | `core` + `sbgame-microprofiler`, `sbgame-playtest`, `sbgame-reimplementation`, `sbgame-renderer-profiling` | SBGame original PC 1.01 3-tier parity (RE docs, Ghidra 12.1.2, isolated Wine 11.13 oracle), 8-lane MicroProfiler, 1–6 player rootless Docker/desktop playtesting, and Babylon.js WebGPU/WebGL2 renderer qualification |
 | `opennox` | `core` + `nox-reimplementation`, `opennox-microprofiler`, `opennox-smoke-verify`, `opennox-renderer-diagnostics`, `opennox-release-qualification` | Original Nox 3-tier parity verification, multi-lane MicroProfiler, `temp/`-isolated smokes & Btrfs storage checks, PixiJS/Babylon 3D GPU matrix diagnostics, and paired `.noxsave` campaign/UDP/GPLv3 release qualification |
 | `uniginex` | `core` + `heavenbench-verify` | HeavenBench Filament `.mat` regeneration, CTest contract checks, serial Vulkan/OpenGL GPU smoke, 105 visual audit scenes, and tour profiling |
-| `tes3mp` | `core` + `mwnet-release-validation` | TES3MP / MWNet disk-backed scratch (`CI/with_disk_tmp.sh`), isolated Docker rendered gameplay, WAL/snapshot recovery, 16-peer/outage gates, and immutable release verdicts |
-| `all` | All 67 bundled skills | Full collection |
+| `tes3mp` | `core` + `mwnet-release-validation`, `mwnet-lua-sol2-api`, `mwnet-net-protocol-sync` | TES3MP / MWNet disk-backed scratch (`CI/with_disk_tmp.sh`), isolated Docker rendered gameplay, WAL/snapshot recovery, 16-peer/outage gates, `sol2`/Lua API compatibility & fail-closed `*Intent` boundaries, and Protocol 13 / `GameNetworkingSockets` sync |
+| `all` | All 70 bundled skills | Full collection |
 
 ## Curated game-dev subagents (`agents/`, 16 agents)
 
@@ -59,6 +59,7 @@ Forked from ECC and pruned to the languages and roles used across these game cod
 ## Bundled MCPs (`mcp/`)
 
 - **`game-dev-memory` (`mcp/memory/memory-mcp.mjs`)**: Zero-dependency Node 18+ stdio MCP server forked from ECC's memory vault (`memory_save`, `memory_search`, `memory_read`, `memory_doctor`). Uses an inline strict JSON Schema validator so no `npm install` or `node_modules` is required.
+- **`cpp-clangd` (`mcp/clangd/clangd-mcp.mjs`)**: Zero-dependency Node 18+ stdio MCP server bridging `clangd` LSP for semantic C/C++ navigation (`cpp_status`, `cpp_symbol_search`, `cpp_document_symbols`, `cpp_definition`, `cpp_references`, `cpp_hover`, `cpp_diagnostics`). Spawns `clangd` lazily on first C++ query and auto-discovers `compile_commands.json` per repository (`--no-clangd` to omit). On each machine, install `clangd` (`sudo apt install clangd` / `brew install llvm` / `winget install LLVM.LLVM`) and configure CMake with `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`.
 - **Project-specific Oracle / RE templates (`mcp/templates/`)**:
   - `openarcanum-oracle.json` → `<OpenArcanum>/scripts/oracle/oracle-mcp-server.mts`
   - `sbgame-oracle.json` → `<SBGame>/tools/oracle-mcp/server.mjs`

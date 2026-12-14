@@ -11,6 +11,7 @@ REPO = Path(__file__).resolve().parent
 
 GAME_CORE_SKILLS = frozenset({
     "ai-behavior-trees-utility-ai",
+    "cpp-fuzzing-sanitizers",
     "electron-game-runtime",
     "game-architecture-review",
     "game-playtest",
@@ -65,13 +66,19 @@ OPENNOX_SKILLS = frozenset({
     "opennox-release-qualification",
 })
 
+TES3MP_SKILLS = frozenset({
+    "mwnet-release-validation",
+    "mwnet-lua-sol2-api",
+    "mwnet-net-protocol-sync",
+})
+
 ENGINE_PROFILES: dict[str, callable] = {
     "core": lambda name: False,
     "openarcanum": lambda name: name.startswith("pixijs") or name in OPENARCANUM_SKILLS,
     "sbgame": lambda name: name in SBGAME_SKILLS,
     "opennox": lambda name: name in OPENNOX_SKILLS,
     "uniginex": lambda name: name == "heavenbench-verify",
-    "tes3mp": lambda name: name == "mwnet-release-validation",
+    "tes3mp": lambda name: name in TES3MP_SKILLS,
 }
 
 PROFILES = ("all", "core", "openarcanum", "sbgame", "opennox", "uniginex", "tes3mp")
@@ -304,6 +311,7 @@ def install_plugin_bundle(
     plugin_dir: Path,
     profile: str,
     include_ecc: bool = True,
+    include_clangd: bool = True,
     openarcanum_root: Path | None = None,
     sbgame_root: Path | None = None,
     opennox_root: Path | None = None,
@@ -338,7 +346,7 @@ def install_plugin_bundle(
     if rule_src.is_file():
         write_if_changed(plugin_dir / "rules" / "AGENTS.md", rule_src.read_text(encoding="utf-8"))
 
-    # 5. Zero-dependency game-dev-memory MCP + optional project oracle MCPs
+    # 5. Zero-dependency game-dev-memory & cpp-clangd MCPs + optional project oracle MCPs
     mem_src = REPO / "mcp" / "memory"
     mcp_servers: dict[str, dict] = {}
     if mem_src.is_dir():
@@ -350,6 +358,15 @@ def install_plugin_bundle(
             "env": {
                 "ECC_MEMORY_HARNESS": "antigravity",
             },
+        }
+
+    clangd_src = REPO / "mcp" / "clangd"
+    if include_clangd and clangd_src.is_dir():
+        clangd_dst = plugin_dir / "mcp" / "clangd"
+        sync_tree_if_changed(clangd_src, clangd_dst)
+        mcp_servers["cpp-clangd"] = {
+            "command": "node",
+            "args": [str(clangd_dst / "clangd-mcp.mjs")],
         }
 
     if openarcanum_root is not None:
@@ -447,6 +464,11 @@ def main() -> None:
         help="Install a complete Antigravity plugin bundle (skills, 16 agents, storage rule, and MCP config) into DIR (defaults to ~/.gemini/config/plugins/ai-game-dev-skills).",
     )
     parser.add_argument(
+        "--no-clangd",
+        action="store_true",
+        help="Exclude the zero-dependency cpp-clangd MCP server from --install-plugin.",
+    )
+    parser.add_argument(
         "--openarcanum-root",
         type=Path,
         default=None,
@@ -475,6 +497,7 @@ def main() -> None:
                 args.install_plugin,
                 args.profile,
                 include_ecc=include_ecc,
+                include_clangd=not args.no_clangd,
                 openarcanum_root=args.openarcanum_root,
                 sbgame_root=args.sbgame_root,
                 opennox_root=args.opennox_root,

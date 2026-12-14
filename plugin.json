@@ -1,8 +1,8 @@
 {
   "name": "ai-game-dev-skills",
   "displayName": "AI Game Dev Skills",
-  "version": "2.1.0",
-  "description": "Lean game-development agent harness: engine-agnostic & ECC-curated engineering skills, 16 game-dev subagents, zero-dependency memory MCP, oracle/RE MCP templates, always-on SSD storage rules, and project profiles (OpenArcanum, SBGame, OpenNox, Uniginex/HeavenBench, TES3MP/MWNet).",
+  "version": "2.2.0",
+  "description": "Lean game-development agent harness: engine-agnostic & ECC-curated engineering skills, C++ fuzzing/sanitizer workflows, 16 game-dev subagents, zero-dependency memory & clangd C++ MCPs, oracle/RE MCP templates, always-on SSD storage rules, and project profiles (OpenArcanum, SBGame, OpenNox, Uniginex/HeavenBench, TES3MP/MWNet).",
   "repository": "https://github.com/dev-zetta/ai-game-dev-skills",
   "suggestedPrompts": [
     "Review this game subsystem's architecture and trace its design requirements to tests",

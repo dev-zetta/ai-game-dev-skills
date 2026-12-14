@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "cpp-clangd": {
+      "command": "node",
+      "args": [
+        "<AI_GAME_DEV_SKILLS>/mcp/clangd/clangd-mcp.mjs"
+      ]
+    }
+  }
+}
