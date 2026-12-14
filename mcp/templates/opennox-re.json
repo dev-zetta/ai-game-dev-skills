@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "opennox-re": {
+      "command": "node",
+      "args": [
+        "<OPENNOX_REPO>/tools/nox-re-mcp/server.mjs"
+      ]
+    }
+  }
+}

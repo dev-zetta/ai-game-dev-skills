@@ -28,13 +28,19 @@ ECC_CORE_SKILLS = frozenset({
     "architecture-decision-records",
     "conventional-commit-review",
     "council",
+    "cpp-coding-standards",
+    "cpp-testing",
+    "docker-patterns",
     "e2e-testing",
     "error-handling",
     "iterative-retrieval",
+    "production-audit",
+    "security-review",
     "strategic-compact",
     "tdd-workflow",
     "unified-memory",
     "verification-loop",
+    "vue-patterns",
 })
 
 CORE_SKILLS = GAME_CORE_SKILLS | ECC_CORE_SKILLS
@@ -300,6 +306,7 @@ def install_plugin_bundle(
     include_ecc: bool = True,
     openarcanum_root: Path | None = None,
     sbgame_root: Path | None = None,
+    opennox_root: Path | None = None,
 ) -> None:
     """Install a self-contained, zero-dependency Antigravity plugin bundle."""
     plugin_dir = plugin_dir.expanduser().resolve()
@@ -363,6 +370,15 @@ def install_plugin_bundle(
             "args": [str(server)],
         }
 
+    if opennox_root is not None:
+        server = opennox_root.expanduser().resolve() / "tools" / "nox-re-mcp" / "server.mjs"
+        if not server.is_file():
+            raise ValueError(f"OpenNox RE MCP server not found at {server}")
+        mcp_servers["opennox-re"] = {
+            "command": "node",
+            "args": [str(server)],
+        }
+
     if mcp_servers:
         mcp_json = json.dumps({"mcpServers": mcp_servers}, indent=2) + "\n"
         write_if_changed(plugin_dir / "mcp_config.json", mcp_json)
@@ -406,7 +422,7 @@ def main() -> None:
     parser.add_argument(
         "--no-ecc",
         action="store_true",
-        help="Exclude the 11 curated ECC engineering skills from core/all installs.",
+        help="Exclude the 17 curated ECC engineering skills from core/all installs.",
     )
     parser.add_argument(
         "--git-exclude",
@@ -428,7 +444,7 @@ def main() -> None:
         type=Path,
         default=None,
         metavar="DIR",
-        help="Install a complete Antigravity plugin bundle (skills, 14 agents, storage rule, and MCP config) into DIR (defaults to ~/.gemini/config/plugins/ai-game-dev-skills).",
+        help="Install a complete Antigravity plugin bundle (skills, 16 agents, storage rule, and MCP config) into DIR (defaults to ~/.gemini/config/plugins/ai-game-dev-skills).",
     )
     parser.add_argument(
         "--openarcanum-root",
@@ -444,6 +460,13 @@ def main() -> None:
         metavar="DIR",
         help="Optional SBGame checkout path to register sbgame-oracle in plugin mcp_config.json.",
     )
+    parser.add_argument(
+        "--opennox-root",
+        type=Path,
+        default=None,
+        metavar="DIR",
+        help="Optional OpenNox checkout path to register opennox-re in plugin mcp_config.json.",
+    )
     args = parser.parse_args()
     include_ecc = not args.no_ecc
     try:
@@ -454,6 +477,7 @@ def main() -> None:
                 include_ecc=include_ecc,
                 openarcanum_root=args.openarcanum_root,
                 sbgame_root=args.sbgame_root,
+                opennox_root=args.opennox_root,
             )
         else:
             install(
