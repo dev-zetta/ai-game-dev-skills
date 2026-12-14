@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "sbgame-oracle": {
+      "command": "node",
+      "args": [
+        "<SBGAME_REPO>/tools/oracle-mcp/server.mjs"
+      ]
+    }
+  }
+}

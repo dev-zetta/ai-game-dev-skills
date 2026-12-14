@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "openarcanum-oracle": {
+      "command": "node",
+      "args": [
+        "<OPENARCANUM_REPO>/scripts/oracle/oracle-mcp-server.mts"
+      ]
+    }
+  }
+}

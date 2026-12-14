@@ -1,6 +1,7 @@
-"""Link or copy the bundled skills (and optional SSD storage rule) into agent discovery directories."""
+"""Link, copy, or package bundled game-dev & curated ECC skills, agents, rules, and MCPs."""
 
 import argparse
+import json
 import re
 import shutil
 from pathlib import Path
@@ -8,7 +9,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent
 
-CORE_SKILLS = frozenset({
+GAME_CORE_SKILLS = frozenset({
     "ai-behavior-trees-utility-ai",
     "electron-game-runtime",
     "game-architecture-review",
@@ -21,6 +22,22 @@ CORE_SKILLS = frozenset({
     "web-game-foundations",
     "webgpu-webgl-vulkan-optimization",
 })
+
+ECC_CORE_SKILLS = frozenset({
+    "agent-introspection-debugging",
+    "architecture-decision-records",
+    "conventional-commit-review",
+    "council",
+    "e2e-testing",
+    "error-handling",
+    "iterative-retrieval",
+    "strategic-compact",
+    "tdd-workflow",
+    "unified-memory",
+    "verification-loop",
+})
+
+CORE_SKILLS = GAME_CORE_SKILLS | ECC_CORE_SKILLS
 
 OPENARCANUM_SKILLS = frozenset({
     "arcanum-oracle-audit",
@@ -54,16 +71,65 @@ ENGINE_PROFILES: dict[str, callable] = {
 PROFILES = ("all", "core", "openarcanum", "sbgame", "opennox", "uniginex", "tes3mp")
 
 
-def selected_skills(profile: str, engine_only: bool = False) -> list[Path]:
+def write_if_changed(target: Path, content: str) -> bool:
+    """Write UTF-8 text only when content differs, avoiding unnecessary SSD writes."""
+    if target.is_file():
+        try:
+            if target.read_text(encoding="utf-8") == content:
+                return False
+        except OSError:
+            pass
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(content, encoding="utf-8")
+    return True
+
+
+def sync_tree_if_changed(source: Path, target: Path) -> bool:
+    """Idempotently sync a directory tree without rewriting identical files."""
+    changed = False
+    target.mkdir(parents=True, exist_ok=True)
+    source_files: set[Path] = set()
+    for src_path in sorted(source.rglob("*")):
+        rel = src_path.relative_to(source)
+        dst_path = target / rel
+        if src_path.is_dir():
+            dst_path.mkdir(parents=True, exist_ok=True)
+            continue
+        source_files.add(rel)
+        data = src_path.read_bytes()
+        if dst_path.is_file() and dst_path.read_bytes() == data:
+            continue
+        dst_path.parent.mkdir(parents=True, exist_ok=True)
+        dst_path.write_bytes(data)
+        changed = True
+    for dst_path in sorted(target.rglob("*"), reverse=True):
+        rel = dst_path.relative_to(target)
+        if dst_path.is_file() and rel not in source_files:
+            dst_path.unlink()
+            changed = True
+        elif dst_path.is_dir() and not any(dst_path.iterdir()):
+            dst_path.rmdir()
+            changed = True
+    return changed
+
+
+def selected_skills(
+    profile: str,
+    engine_only: bool = False,
+    include_ecc: bool = True,
+) -> list[Path]:
     skills = []
     match_engine = ENGINE_PROFILES.get(profile)
+    core_set = CORE_SKILLS if include_ecc else GAME_CORE_SKILLS
     for skill_file in sorted((REPO / "skills").glob("*/SKILL.md")):
         folder = skill_file.parent
         name = folder.name
+        if not include_ecc and name in ECC_CORE_SKILLS:
+            continue
         if profile == "all":
             skills.append(folder)
             continue
-        is_core = name in CORE_SKILLS
+        is_core = name in core_set
         is_engine = bool(match_engine and match_engine(name))
         if engine_only:
             if is_engine or (profile == "core" and is_core):
@@ -116,9 +182,10 @@ def install(
     git_exclude: bool = False,
     copy: bool = False,
     overwrite: bool = False,
+    include_ecc: bool = True,
 ) -> None:
     destination = destination.expanduser().resolve()
-    skills = selected_skills(profile, engine_only=engine_only)
+    skills = selected_skills(profile, engine_only=engine_only, include_ecc=include_ecc)
     if not skills:
         raise ValueError("No matching skills found. Run this script from a complete Git checkout.")
 
@@ -147,26 +214,33 @@ def install(
         raise ValueError(f"Existing entries need attention before installing this profile:\n{paths}")
 
     destination.mkdir(parents=True, exist_ok=True)
+    updated_count = 0
     for target, source in replaced:
-        if target.is_symlink() or target.is_file():
-            target.unlink()
-        else:
-            shutil.rmtree(target)
         if copy:
-            shutil.copytree(source, target)
+            if target.is_symlink() or target.is_file():
+                target.unlink()
+            if sync_tree_if_changed(source, target):
+                updated_count += 1
         else:
+            if target.is_symlink() or target.is_file():
+                target.unlink()
+            else:
+                shutil.rmtree(target)
             target.symlink_to(source, target_is_directory=True)
+            updated_count += 1
     for target, source in missing:
         if copy:
-            shutil.copytree(source, target)
+            sync_tree_if_changed(source, target)
         else:
             target.symlink_to(source, target_is_directory=True)
 
     verb = "Copied" if copy else "Linked"
     re_verb = "updated" if copy else "relinked"
     parts = [f"{verb} {len(missing)}"]
-    if replaced:
-        parts.append(f"{re_verb} {len(replaced)}")
+    if updated_count:
+        parts.append(f"{re_verb} {updated_count}")
+    if copy and len(replaced) > updated_count:
+        parts.append(f"unchanged {len(replaced) - updated_count}")
     if skipped:
         parts.append(f"preserved {len(skipped)} existing")
     suffix = f" ({len(already_linked)} already linked)" if not copy else ""
@@ -220,6 +294,86 @@ def install_storage_rule(target: Path) -> None:
         print(f"Storage policy block already up to date in {target}.")
 
 
+def install_plugin_bundle(
+    plugin_dir: Path,
+    profile: str,
+    include_ecc: bool = True,
+    openarcanum_root: Path | None = None,
+    sbgame_root: Path | None = None,
+) -> None:
+    """Install a self-contained, zero-dependency Antigravity plugin bundle."""
+    plugin_dir = plugin_dir.expanduser().resolve()
+    plugin_dir.mkdir(parents=True, exist_ok=True)
+
+    # 1. plugin.json
+    write_if_changed(plugin_dir / "plugin.json", (REPO / "plugin.json").read_text(encoding="utf-8"))
+
+    # 2. Skills (prune stale skills no longer in selected profile)
+    skills_dst = plugin_dir / "skills"
+    skills_dst.mkdir(parents=True, exist_ok=True)
+    wanted = {s.name: s for s in selected_skills(profile, include_ecc=include_ecc)}
+    for existing in list(skills_dst.iterdir()):
+        if existing.name not in wanted:
+            if existing.is_symlink() or existing.is_file():
+                existing.unlink()
+            else:
+                shutil.rmtree(existing)
+    for name, src in sorted(wanted.items()):
+        sync_tree_if_changed(src, skills_dst / name)
+
+    # 3. Curated game-dev subagents
+    agents_src = REPO / "agents"
+    if agents_src.is_dir():
+        sync_tree_if_changed(agents_src, plugin_dir / "agents")
+
+    # 4. Always-on plugin rule (rules/AGENTS.md)
+    rule_src = REPO / "rules" / "ssd-storage-conservation.md"
+    if rule_src.is_file():
+        write_if_changed(plugin_dir / "rules" / "AGENTS.md", rule_src.read_text(encoding="utf-8"))
+
+    # 5. Zero-dependency game-dev-memory MCP + optional project oracle MCPs
+    mem_src = REPO / "mcp" / "memory"
+    mcp_servers: dict[str, dict] = {}
+    if mem_src.is_dir():
+        mem_dst = plugin_dir / "mcp" / "memory"
+        sync_tree_if_changed(mem_src, mem_dst)
+        mcp_servers["game-dev-memory"] = {
+            "command": "node",
+            "args": [str(mem_dst / "memory-mcp.mjs")],
+            "env": {
+                "ECC_MEMORY_HARNESS": "antigravity",
+            },
+        }
+
+    if openarcanum_root is not None:
+        server = openarcanum_root.expanduser().resolve() / "scripts" / "oracle" / "oracle-mcp-server.mts"
+        if not server.is_file():
+            raise ValueError(f"OpenArcanum oracle MCP server not found at {server}")
+        mcp_servers["openarcanum-oracle"] = {
+            "command": "node",
+            "args": [str(server)],
+        }
+
+    if sbgame_root is not None:
+        server = sbgame_root.expanduser().resolve() / "tools" / "oracle-mcp" / "server.mjs"
+        if not server.is_file():
+            raise ValueError(f"SBGame oracle MCP server not found at {server}")
+        mcp_servers["sbgame-oracle"] = {
+            "command": "node",
+            "args": [str(server)],
+        }
+
+    if mcp_servers:
+        mcp_json = json.dumps({"mcpServers": mcp_servers}, indent=2) + "\n"
+        write_if_changed(plugin_dir / "mcp_config.json", mcp_json)
+
+    agent_count = len(list((plugin_dir / "agents").glob("*.md"))) if (plugin_dir / "agents").is_dir() else 0
+    print(
+        f"Installed Antigravity plugin at {plugin_dir} "
+        f"(profile={profile}, skills={len(wanted)}, agents={agent_count}, mcps={list(mcp_servers)})."
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", choices=PROFILES, default="all")
@@ -250,6 +404,11 @@ def main() -> None:
         help="Install only engine-specific skills for the selected profile (omit shared core skills).",
     )
     parser.add_argument(
+        "--no-ecc",
+        action="store_true",
+        help="Exclude the 11 curated ECC engineering skills from core/all installs.",
+    )
+    parser.add_argument(
         "--git-exclude",
         action="store_true",
         help="Add installed skill paths to the target repository's .git/info/exclude so git status stays clean.",
@@ -260,20 +419,54 @@ def main() -> None:
         type=Path,
         default=[],
         metavar="FILE",
-        help="Create or update the <!-- storage-policy:start/end --> SSD wearout & space conservation rule block in FILE (may be passed multiple times, e.g. ~/.codex/AGENTS.md or ~/.gemini/config/plugins/codex-import/rules/codex.md).",
+        help="Create or update the <!-- storage-policy:start/end --> SSD wearout & space conservation rule block in FILE.",
+    )
+    parser.add_argument(
+        "--install-plugin",
+        nargs="?",
+        const=Path.home() / ".gemini" / "config" / "plugins" / "ai-game-dev-skills",
+        type=Path,
+        default=None,
+        metavar="DIR",
+        help="Install a complete Antigravity plugin bundle (skills, 14 agents, storage rule, and MCP config) into DIR (defaults to ~/.gemini/config/plugins/ai-game-dev-skills).",
+    )
+    parser.add_argument(
+        "--openarcanum-root",
+        type=Path,
+        default=None,
+        metavar="DIR",
+        help="Optional OpenArcanum checkout path to register openarcanum-oracle in plugin mcp_config.json.",
+    )
+    parser.add_argument(
+        "--sbgame-root",
+        type=Path,
+        default=None,
+        metavar="DIR",
+        help="Optional SBGame checkout path to register sbgame-oracle in plugin mcp_config.json.",
     )
     args = parser.parse_args()
+    include_ecc = not args.no_ecc
     try:
-        install(
-            args.dest,
-            args.profile,
-            replace_symlinks=args.replace_symlinks,
-            skip_existing=args.skip_existing,
-            engine_only=args.engine_only,
-            git_exclude=args.git_exclude,
-            copy=args.copy,
-            overwrite=args.overwrite,
-        )
+        if args.install_plugin is not None:
+            install_plugin_bundle(
+                args.install_plugin,
+                args.profile,
+                include_ecc=include_ecc,
+                openarcanum_root=args.openarcanum_root,
+                sbgame_root=args.sbgame_root,
+            )
+        else:
+            install(
+                args.dest,
+                args.profile,
+                replace_symlinks=args.replace_symlinks,
+                skip_existing=args.skip_existing,
+                engine_only=args.engine_only,
+                git_exclude=args.git_exclude,
+                copy=args.copy,
+                overwrite=args.overwrite,
+                include_ecc=include_ecc,
+            )
         for rule_target in args.install_rule:
             install_storage_rule(rule_target)
     except (OSError, RuntimeError, ValueError) as error:

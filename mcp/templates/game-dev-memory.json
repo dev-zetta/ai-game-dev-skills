@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "game-dev-memory": {
+      "command": "node",
+      "args": [
+        "<AI_GAME_DEV_SKILLS_REPO>/mcp/memory/memory-mcp.mjs"
+      ],
+      "env": {
+        "ECC_MEMORY_HARNESS": "antigravity"
+      }
+    }
+  }
+}

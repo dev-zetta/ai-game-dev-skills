@@ -1,8 +1,8 @@
 {
   "name": "ai-game-dev-skills",
   "displayName": "AI Game Dev Skills",
-  "version": "1.5.0",
-  "description": "Portable game development skills and always-on storage rules for architecture, AI, save systems, playtesting, renderer performance, SSD wearout/storage conservation, and engine verification workflows (OpenArcanum, SBGame, OpenNox, Uniginex/HeavenBench, TES3MP/MWNet).",
+  "version": "2.0.0",
+  "description": "Lean game-development agent harness: engine-agnostic & ECC-curated engineering skills, 14 game-dev subagents, zero-dependency memory MCP, oracle MCP templates, always-on SSD storage rules, and project profiles (OpenArcanum, SBGame, OpenNox, Uniginex/HeavenBench, TES3MP/MWNet).",
   "repository": "https://github.com/dev-zetta/ai-game-dev-skills",
   "suggestedPrompts": [
     "Review this game subsystem's architecture and trace its design requirements to tests",

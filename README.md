@@ -1,58 +1,74 @@
 # AI Game Dev Skills
 
-A portable Antigravity skill and rule collection for game architecture, AI, save systems, playtesting, renderer performance, SSD wearout/storage conservation, binary/engine parity reimplementation, and isolated release validation. It includes shared engine-agnostic skills and an always-on storage conservation rule alongside project profiles for **OpenArcanum**, **SBGame**, **OpenNox**, **Uniginex (HeavenBench)**, and **TES3MP (MWNet)**.
+A portable, context-budget-friendly Antigravity plugin and skill collection for game architecture, AI, save systems, playtesting, renderer performance, SSD wearout/storage conservation, binary/engine parity reimplementation, isolated release validation, and a lean game-dev-curated fork of **ECC** (11 engineering skills, 14 focused subagents, and a zero-dependency local memory MCP server). Includes shared engine-agnostic skills alongside project profiles for **OpenArcanum**, **SBGame**, **OpenNox**, **Uniginex (HeavenBench)**, and **TES3MP (MWNet)**.
 
 ## Install in Antigravity
 
 Clone the repository to a stable directory on each PC (for example `~/dev/ai-game-dev-skills`) and run `install.py` with Python 3.9 or newer.
 
-### Recommended setup (workspace-sandbox & context-budget friendly)
+### Recommended setup (Antigravity plugin + per-workspace engine profiles)
 
-Link the 11 shared engine-agnostic skills globally into `~/.agents/skills`, sync the always-on SSD wearout & storage conservation rule into your global agent instructions, and install each project's profile into `<project>/.agents/skills` using `--copy`. Real workspace skill directories receive highest discovery priority in Antigravity (never evicted by global skill context-budget limits) and remain readable inside workspace-sandboxed tool runners that cannot traverse symlinks escaping the repository root:
+Install the lean global Antigravity plugin (`core` profile = 22 shared skills + 14 game-dev subagents + always-on SSD storage rule + zero-dependency `game-dev-memory` MCP, plus optional project oracle MCPs), and copy only each project's engine-specific skills into `<project>/.agents/skills`:
 
 ```sh
-# 1. Global shared game-dev skills (~/.agents/skills) + global SSD storage policy rule
-python3 install.py --profile core --skip-existing \
-  --install-rule ~/.gemini/config/plugins/codex-import/rules/codex.md \
-  --install-rule ~/.codex/AGENTS.md
+# 1. Global Antigravity plugin (~/.gemini/config/plugins/ai-game-dev-skills)
+#    Includes 22 core skills, 14 game-dev subagents, SSD storage rule, and game-dev-memory MCP.
+#    Optionally wire project-local Ghidra/Wine oracle MCPs with --openarcanum-root / --sbgame-root.
+python3 install.py --install-plugin --profile core \
+  --openarcanum-root /path/to/Arcanum/OpenArcanum \
+  --sbgame-root /path/to/UbiSoft/SBGame
 
-# 2. Per-workspace profiles (real copies for full Antigravity discovery & sandbox readability)
-python3 install.py --profile opennox     --dest /path/to/opennox/.agents/skills     --copy --overwrite
-python3 install.py --profile uniginex    --dest /path/to/uniginex/.agents/skills    --copy --skip-existing --git-exclude
-python3 install.py --profile tes3mp      --dest /path/to/TES3MP/.agents/skills      --copy --skip-existing --git-exclude
-python3 install.py --profile openarcanum --dest /path/to/openarcanum/.agents/skills --copy --overwrite
-python3 install.py --profile sbgame      --dest /path/to/sbgame/.agents/skills      --copy --skip-existing --git-exclude
+# 2. Per-workspace engine-specific skills (real copies for sandbox readability & zero cross-project bloat)
+python3 install.py --profile openarcanum --engine-only --dest /path/to/Arcanum/.agents/skills  --copy --overwrite
+python3 install.py --profile sbgame      --engine-only --dest /path/to/UbiSoft/.agents/skills  --copy --overwrite
+python3 install.py --profile opennox     --engine-only --dest /path/to/opennox/.agents/skills  --copy --overwrite
+python3 install.py --profile uniginex    --engine-only --dest /path/to/uniginex/.agents/skills --copy --skip-existing --git-exclude
+python3 install.py --profile tes3mp      --engine-only --dest /path/to/TES3MP/.agents/skills   --copy --skip-existing --git-exclude
 ```
 
-- Pass `--copy` when installing into `<project>/.agents/skills` so workspace containment and terminal sandboxes can read `SKILL.md` and `references/*` without leaving the project root (`--overwrite` refreshes previously copied skills).
-- Pass `--git-exclude` when installing untracked skills into a Git checkout so their paths are added to `<project>/.git/info/exclude` without touching tracked `.gitignore` files (omit `--git-exclude` when committing `.agents/skills` directly into the project repo).
-- Pass `--engine-only` when installing into `<project>/.agents/skills` if you want only that project's engine-specific skills in the workspace folder while relying on `~/.agents/skills` for `core`.
-- Pass `--replace-symlinks` after moving the clone to update existing symlinks in `~/.agents/skills`.
-- Pass `--install-rule <file>` (repeatable) to create or update the `<!-- storage-policy:start/end -->` SSD wearout & space conservation rule block inside global or workspace agent instruction files (`~/.gemini/config/plugins/codex-import/rules/codex.md`, `~/.codex/AGENTS.md`, `CLAUDE.md`).
-- **Antigravity Plugin alternative:** The repository root also ships a valid `plugin.json` and `rules/ssd-storage-conservation.md`, so cloning or symlinking the repo to `~/.gemini/config/plugins/ai-game-dev-skills` exposes all 50 skills plus the always-on SSD storage rule as a single toggleable plugin in Antigravity Customizations (`customization://ai-game-dev-skills`).
+- **Why `--install-plugin --profile core` + `--engine-only` per workspace?** It replaces the full 48-skill / 72-agent upstream `ecc` plugin (~11,000+ tokens) with a ~3,500-token global harness tailored to TypeScript/Electron, C++/CMake, Python tooling, and game engines—keeping every project comfortably well below Antigravity's 20,000-token customization budget.
+- Pass `--copy --overwrite` when installing into `<project>/.agents/skills` so workspace-sandboxed tool runners can read `SKILL.md` and `references/*` without traversing symlinks outside the repo root.
+- Pass `--no-ecc` if you want to omit the 11 curated ECC engineering skills from a `core` or `all` install.
+- Pass `--git-exclude` when installing untracked skills into a Git checkout so their paths are added to `<project>/.git/info/exclude`.
+- Pass `--install-rule <file>` (repeatable) to sync the `<!-- storage-policy:start/end -->` SSD wearout & space conservation rule block into global or workspace agent instruction files (`~/.codex/AGENTS.md`, `CLAUDE.md`, etc.).
 
-On Windows, run `py -3 install.py` (use `--copy` if Developer Mode or symlink permissions are disabled).
+On Windows, run `py -3 install.py`.
 
 ## Profiles and skill map
 
 | Profile | Included skills | Purpose |
 |---|---|---|
-| `core` | `ai-behavior-trees-utility-ai`, `electron-game-runtime`, `game-architecture-review`, `game-playtest`, `game-ui-frontend`, `performance-optimization`, `save-systems`, `ssd-storage-conservation`, `typescript-realtime-performance`, `web-game-foundations`, `webgpu-webgl-vulkan-optimization` | Shared engine-agnostic architecture, Electron runtime tuning, WebGPU/WebGL2/Vulkan & TypeScript V8 performance, SSD wearout/TBW & Btrfs reflink storage conservation, AI decision design, persistence, UI, and browser playtesting |
-| `openarcanum` | `core` + `arcanum-oracle-audit`, `openarcanum-smoke-verify`, and 26 `pixijs*` skills (`pixijs`, `pixijs-performance`, `pixijs-scene-core-concepts`, ...) | OpenArcanum Arcanum 1.0.7.4 Ghidra 12.1.4 + Wine 11.0 800×600 Oracle parity audit, `local-tmp` V8/prlimit memory-capped test isolation, 3-lane MicroProfiler, clean-profile AppImage qualification, and PixiJS v8 renderer workflows |
+| `core` (22 skills) | **Game-dev (11):** `ai-behavior-trees-utility-ai`, `electron-game-runtime`, `game-architecture-review`, `game-playtest`, `game-ui-frontend`, `performance-optimization`, `save-systems`, `ssd-storage-conservation`, `typescript-realtime-performance`, `web-game-foundations`, `webgpu-webgl-vulkan-optimization`<br>**Curated ECC (11):** `agent-introspection-debugging`, `architecture-decision-records`, `conventional-commit-review`, `council`, `e2e-testing`, `error-handling`, `iterative-retrieval`, `strategic-compact`, `tdd-workflow`, `unified-memory`, `verification-loop` | Shared engine-agnostic architecture, Electron/WebGPU/Vulkan/V8 performance, SSD conservation, AI/saves/UI/playtesting, and lean ECC engineering workflows (TDD, Playwright E2E, verification loop, memory vault, ADRs, commit review, strategic compaction) |
+| `openarcanum` | `core` + `arcanum-oracle-audit`, `openarcanum-smoke-verify`, and 26 `pixijs*` skills (with concise frontmatter descriptions) | OpenArcanum Arcanum 1.0.7.4 Ghidra 12.1.4 + Wine 11.0 800×600 Oracle parity audit, `local-tmp` V8/prlimit memory-capped test isolation, 3-lane MicroProfiler, clean-profile AppImage qualification, and PixiJS v8 renderer workflows |
 | `sbgame` | `core` + `sbgame-microprofiler`, `sbgame-playtest`, `sbgame-reimplementation`, `sbgame-renderer-profiling` | SBGame original PC 1.01 3-tier parity (RE docs, Ghidra 12.1.2, isolated Wine 11.13 oracle), 8-lane MicroProfiler, 1–6 player rootless Docker/desktop playtesting, and Babylon.js WebGPU/WebGL2 renderer qualification |
-| `opennox` | `core` + `nox-reimplementation`, `opennox-microprofiler`, `opennox-smoke-verify`, `opennox-renderer-diagnostics`, `opennox-release-qualification` | Original Nox 3-tier parity verification (`old/`, project-local Ghidra, isolated `Xephyr`+Wine), multi-lane `@dev-zetta/microprofiler` profiling, `temp/`-isolated smokes & Btrfs storage checks, PixiJS/Babylon 3D GPU matrix & cadence diagnostics, and paired `.noxsave` campaign/UDP/GPLv3 release qualification |
+| `opennox` | `core` + `nox-reimplementation`, `opennox-microprofiler`, `opennox-smoke-verify`, `opennox-renderer-diagnostics`, `opennox-release-qualification` | Original Nox 3-tier parity verification, multi-lane MicroProfiler, `temp/`-isolated smokes & Btrfs storage checks, PixiJS/Babylon 3D GPU matrix diagnostics, and paired `.noxsave` campaign/UDP/GPLv3 release qualification |
 | `uniginex` | `core` + `heavenbench-verify` | HeavenBench Filament `.mat` regeneration, CTest contract checks, serial Vulkan/OpenGL GPU smoke, 105 visual audit scenes, and tour profiling |
 | `tes3mp` | `core` + `mwnet-release-validation` | TES3MP / MWNet disk-backed scratch (`CI/with_disk_tmp.sh`), isolated Docker rendered gameplay, WAL/snapshot recovery, 16-peer/outage gates, and immutable release verdicts |
-| `all` | All 50 bundled skills | Full collection |
+| `all` | All 61 bundled skills | Full collection |
 
-Open the relevant game checkout when using an engine-specific skill. Each workflow delegates to that checkout's pinned runners, temp-storage wrappers, asset digests, and qualification thresholds without hardcoding machine paths. Robert Nystrom's *Game Programming Patterns* is a reference for game loops, event queues, data locality, dirty flags, and spatial partitioning. [Book contents](https://gameprogrammingpatterns.com/contents.html)
+## Curated game-dev subagents (`agents/`, 14 agents)
+
+Forked from ECC and pruned to the languages and roles used across these game codebases:
+
+- **Architecture & Planning:** `architect`, `planner`
+- **Code Review:** `code-reviewer`, `typescript-reviewer`, `cpp-reviewer`, `python-reviewer`, `security-reviewer`, `silent-failure-hunter`
+- **Build & Cleanup:** `build-error-resolver` (TS/Electron), `cpp-build-resolver` (C++/CMake), `refactor-cleaner`
+- **Performance & Verification:** `performance-optimizer`, `tdd-guide`, `e2e-runner` (Playwright/Electron)
+
+## Bundled MCPs (`mcp/`)
+
+- **`game-dev-memory` (`mcp/memory/memory-mcp.mjs`)**: Zero-dependency Node 18+ stdio MCP server forked from ECC's memory vault (`memory_save`, `memory_search`, `memory_read`, `memory_doctor`). Uses an inline strict JSON Schema validator so no `npm install` or `node_modules` is required.
+- **Project-specific Oracle templates (`mcp/templates/`)**:
+  - `openarcanum-oracle.json` → `<OpenArcanum>/scripts/oracle/oracle-mcp-server.mts`
+  - `sbgame-oracle.json` → `<SBGame>/tools/oracle-mcp/server.mjs`
 
 ## Sources and licenses
 
 | Bundled material | Pinned source | License |
 |---|---|---|
+| Curated engineering skills (11), game-dev subagents (14), and forked zero-dependency memory MCP (`mcp/memory/`) | [ECC / ecc-universal v2.2.3](https://github.com/affaan-m/ECC) | [MIT](licenses/ecc-MIT.txt) |
 | Three engine-agnostic skills (`ai-behavior-trees-utility-ai`, `performance-optimization`, `save-systems`) | [Awesome Gamedev Agent Skills v2.0.0](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/2ee85183666929223cc8b1bdb53da5e7d3fb4804) | [Apache-2.0](licenses/awesome-gamedev-LICENSE.txt), [notice](licenses/awesome-gamedev-NOTICE.txt) |
-| All 26 official skills shipped with PixiJS 8.22.0 | [PixiJS v8.22.0 skill source](https://github.com/pixijs/pixijs/tree/5b41ee37fd36c61e089113345a8f12cf1c3323cf/skills) | [MIT](licenses/pixijs-MIT.txt) |
+| All 26 official skills shipped with PixiJS 8.22.0 (frontmatter descriptions condensed for context budget) | [PixiJS v8.22.0 skill source](https://github.com/pixijs/pixijs/tree/5b41ee37fd36c61e089113345a8f12cf1c3323cf/skills) | [MIT](licenses/pixijs-MIT.txt) |
 | OpenAI Game Studio's web architecture, playtest, and UI skills (`web-game-foundations`, `game-playtest`, `game-ui-frontend`) | [OpenAI Game Studio source](https://github.com/openai/plugins/tree/981b02c0c44058b595f3b4180002c3ae3c806d40/plugins/game-studio) | [MIT](licenses/openai-game-studio-MIT.txt), as declared in the upstream plugin manifest |
 | Architecture review adaptation and profiling report ideas (`game-architecture-review`) | [Claude Code Game Studios source](https://github.com/Donchitos/Claude-Code-Game-Studios/tree/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/skills) | [MIT](licenses/claude-code-game-studios-MIT.txt) |
-| Original shared & engine workflows (`electron-game-runtime`, `ssd-storage-conservation`, `webgpu-webgl-vulkan-optimization`, `typescript-realtime-performance`, `arcanum-oracle-audit`, `openarcanum-smoke-verify`, `sbgame-microprofiler`, `sbgame-playtest`, `sbgame-reimplementation`, `sbgame-renderer-profiling`, `nox-reimplementation`, `opennox-microprofiler`, `opennox-smoke-verify`, `opennox-renderer-diagnostics`, `opennox-release-qualification`, `heavenbench-verify`, `mwnet-release-validation`), `rules/ssd-storage-conservation.md`, and installer | This repository | [MIT](LICENSE) |
+| Original shared & engine workflows, `rules/ssd-storage-conservation.md`, MCP templates, and installer | This repository | [MIT](LICENSE) |
