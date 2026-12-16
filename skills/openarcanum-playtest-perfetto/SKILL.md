@@ -2,7 +2,8 @@
 name: openarcanum-playtest-perfetto
 description: >-
   Interactively playtest OpenArcanum live on WebGPU (walk around, talk to NPCs,
-  advance quests, loot corpses and chests, pick up ground items, drive HUD modals,
+  advance quests, loot corpses and chests, equip items, examine quest clues,
+  fight monsters, travel overland across streamed world sectors, drive HUD modals,
   and visually inspect screenshots) and record or query Google Perfetto traces via
   PerfettoSQL (trace_processor_shell) using the openarcanum-playtest MCP server or CLI.
 license: MIT
@@ -40,7 +41,7 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
    node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts start-game --mode pregen --pregen-index 0
    ```
 2. **Inspect live game state (`status`)**:
-   - Returns `phase`, `renderer` (`webgpu` + GPU adapter), `mapId`, `hero` (`tile`, `hp`, `fatigue`, `gold`, `level`), `activeDialogue` (with clickable `options`), `openLoot`, `inventory`, `quests`, `recruitedFollowers`, `nearbyEntities` (NPCs, corpses, chests, doors, ground items with resolved retail names and tile distances), and `diagnostics` (`errors`, `failedRequests`).
+   - Returns `phase`, `renderer` (`webgpu` + GPU adapter), `mapId`, `hero` (`tile`, `hp`, `fatigue`, `gold`, `level`), `activeDialogue` (with clickable `options`), `openLoot`, `inventory`, `equipped`, `quests`, `recruitedFollowers`, `discoveredAreas`, `currentArea`, `kills`, `xpEarned`, `nearbyEntities` (NPCs, corpses, chests, doors, ground items with resolved retail names and tile distances), and `diagnostics` (`errors`, `failedRequests`).
    ```sh
    node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts status
    ```
@@ -60,10 +61,24 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts loot --action take-all
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts loot --action close
      ```
+   - **Equip gear onto the Paperdoll, examine quest documents, or consume items**:
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts item --item "Rusty Dagger"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts item --item "Passport"
+     ```
+   - **Fight hostile animals/monsters** (with equipped weapon + recruited followers):
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts attack --target 84C3D675
+     ```
+   - **Travel overland across Arcanum** (pre-streaming client & authority sectors, e.g. Crash Site → Shrouded Hills):
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "Shrouded Hills"
+     ```
    - **Open HUD modals or send keys/clicks**:
      ```sh
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window inventory
-     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window logbook
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window quests
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window map
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window none
      ```
 4. **Capture & visually inspect live WebGPU screenshots**:
