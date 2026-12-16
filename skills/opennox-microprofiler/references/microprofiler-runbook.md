@@ -50,7 +50,7 @@ When the capture duration elapses, the server freezes `authorityLane`, writes `c
 
 ## 3. Interactive In-Game Overlay (`Ctrl+F6`)
 
-The framework-agnostic `@dev-zetta/microprofiler/ui` overlay is mounted in the Electron renderer (`hidden` by default so zero developer chrome appears in normal or release gameplay until toggled):
+The framework-agnostic `@zetta-app/microprofiler/ui` overlay is mounted in the Electron renderer (`hidden` by default so zero developer chrome appears in normal or release gameplay until toggled):
 
 | Shortcut / Control | Action |
 | --- | --- |

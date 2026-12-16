@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "opennox-playtest": {
+      "command": "node",
+      "args": [
+        "<OPENNOX_REPO>/tools/with-project-tmp.mjs",
+        "node",
+        "<OPENNOX_REPO>/tools/opennox-playtest-mcp/server.mjs"
+      ]
+    }
+  }
+}

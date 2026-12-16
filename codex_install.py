@@ -647,6 +647,21 @@ def install_codex(repo: Path, skills: list[Path], *, codex_home: Path, skills_di
         "sbgame-oracle": (sbgame_root, "tools/oracle-mcp/server.mjs"),
         "opennox-re": (opennox_root, "tools/nox-re-mcp/server.mjs"),
     })
+    if opennox_root is not None:
+        nox_root = opennox_root.expanduser().resolve()
+        playtest_script = nox_root / "tools" / "opennox-playtest-mcp" / "server.mjs"
+        if playtest_script.is_file():
+            with_tmp = nox_root / "tools" / "with-project-tmp.mjs"
+            playtest_args = (
+                [str(with_tmp), node_command, str(playtest_script)]
+                if with_tmp.is_file()
+                else [str(playtest_script)]
+            )
+            servers["opennox-playtest"] = {
+                "command": node_command,
+                "args": playtest_args,
+                "cwd": str(nox_root),
+            }
     _check_inherited(codex_home, layout, set(servers))
     block = _render_servers(servers)
     config_change = _configuration(layout, manifest, block)

@@ -45,8 +45,8 @@ ENGINE_SKILLS = {
         "sbgame-renderer-profiling",
     },
     "opennox": {
-        "nox-reimplementation", "opennox-microprofiler", "opennox-smoke-verify",
-        "opennox-renderer-diagnostics", "opennox-release-qualification",
+        "nox-reimplementation", "opennox-live-playtest", "opennox-microprofiler",
+        "opennox-smoke-verify", "opennox-renderer-diagnostics", "opennox-release-qualification",
     },
     "uniginex": {"heavenbench-verify"},
 }
@@ -307,7 +307,7 @@ class CodexInstallerTests(unittest.TestCase):
         self.install("--profile", "core", "--no-ecc")
         self.assertEqual(skill_names(self.skills), CORE_GAME_SKILLS)
         self.install("--profile", "all")
-        self.assertEqual(len(skill_names(self.skills)), 70)
+        self.assertEqual(len(skill_names(self.skills)), 71)
 
     def test_profile_update_prunes_only_owned_skills(self):
         custom = self.skills / "my-custom-skill" / "SKILL.md"
@@ -501,6 +501,16 @@ class CodexInstallerTests(unittest.TestCase):
         servers = self.config_data()["mcp_servers"]
         for profile, relative, name in definitions:
             self.assertEqual(servers[name]["args"], [str(self.root / (profile + " project") / relative)])
+        self.assertNotIn("opennox-playtest", servers)
+        nox_root = self.root / "opennox project"
+        with_tmp = nox_root / "tools" / "with-project-tmp.mjs"
+        playtest_srv = nox_root / "tools" / "opennox-playtest-mcp" / "server.mjs"
+        playtest_srv.parent.mkdir(parents=True, exist_ok=True)
+        with_tmp.write_text("// project tmp launcher fixture\n")
+        playtest_srv.write_text("// playtest mcp fixture\n")
+        self.install("--profile", "core", *args)
+        servers = self.config_data()["mcp_servers"]
+        self.assertEqual(servers["opennox-playtest"]["args"], [str(with_tmp), "node", str(playtest_srv)])
 
     def test_missing_optional_server_fails_before_writes(self):
         missing = self.root / "missing-oracle"
@@ -631,7 +641,7 @@ class CodexInstallerTests(unittest.TestCase):
         self.assertEqual(tree_snapshot(memory.parent.parent, mtimes=False), bundle_before)
         # A failed transaction must not poison subsequent installs or ownership.
         self.install("--profile", "all")
-        self.assertEqual(len(skill_names(self.skills)), 70)
+        self.assertEqual(len(skill_names(self.skills)), 71)
 
     def test_interrupted_process_can_recover_from_its_prepared_journal(self):
         self.write_config()

@@ -62,6 +62,7 @@ SBGAME_SKILLS = frozenset({
 
 OPENNOX_SKILLS = frozenset({
     "nox-reimplementation",
+    "opennox-live-playtest",
     "opennox-microprofiler",
     "opennox-smoke-verify",
     "opennox-renderer-diagnostics",
@@ -390,13 +391,26 @@ def install_plugin_bundle(
         }
 
     if opennox_root is not None:
-        server = opennox_root.expanduser().resolve() / "tools" / "nox-re-mcp" / "server.mjs"
+        nox_root = opennox_root.expanduser().resolve()
+        server = nox_root / "tools" / "nox-re-mcp" / "server.mjs"
         if not server.is_file():
             raise ValueError(f"OpenNox RE MCP server not found at {server}")
         mcp_servers["opennox-re"] = {
             "command": "node",
             "args": [str(server)],
         }
+        playtest_server = nox_root / "tools" / "opennox-playtest-mcp" / "server.mjs"
+        if playtest_server.is_file():
+            with_tmp = nox_root / "tools" / "with-project-tmp.mjs"
+            playtest_args = (
+                [str(with_tmp), "node", str(playtest_server)]
+                if with_tmp.is_file()
+                else [str(playtest_server)]
+            )
+            mcp_servers["opennox-playtest"] = {
+                "command": "node",
+                "args": playtest_args,
+            }
 
     if mcp_servers:
         mcp_json = json.dumps({"mcpServers": mcp_servers}, indent=2) + "\n"
@@ -526,7 +540,7 @@ def main() -> None:
         type=Path,
         default=None,
         metavar="DIR",
-        help="Optional OpenNox checkout path to register opennox-re for Antigravity or Codex.",
+        help="Optional OpenNox checkout path to register opennox-re (and opennox-playtest when present) for Antigravity or Codex.",
     )
     args = parser.parse_args()
     codex_only = (

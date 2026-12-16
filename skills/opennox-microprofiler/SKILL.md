@@ -3,7 +3,7 @@ name: opennox-microprofiler
 description: >-
   Profile and diagnose OpenNox frame-time spikes, server ECS tick bottlenecks,
   asset-worker stalls, UDP networking bursts, and PixiJS/Babylon 3D render pass
-  costs across coordinated runtime lanes using @dev-zetta/microprofiler
+  costs across coordinated runtime lanes using @zetta-app/microprofiler
   (Ctrl+F6 overlay, window.__OPENNOX_MICROPROFILER__, capture:profile, and
   analyze:profile). Use whenever investigating performance bottlenecks, frame
   stutters, high tick durations, or verifying before/after runtime optimizations.
@@ -12,7 +12,7 @@ license: MIT
 
 # OpenNox Multi-Lane MicroProfiler Workflow
 
-Use OpenNox's built-in multi-lane **MicroProfiler** (`@dev-zetta/microprofiler`) whenever investigating frame-time spikes, server simulation tick bottlenecks, ECS system hotspots, asset worker decoding/compositing delays, UDP snapshot bursts, or validating before-and-after optimizations across `packages/{server,client,common}`.
+Use OpenNox's built-in multi-lane **MicroProfiler** (`@zetta-app/microprofiler`) whenever investigating frame-time spikes, server simulation tick bottlenecks, ECS system hotspots, asset worker decoding/compositing delays, UDP snapshot bursts, or validating before-and-after optimizations across `packages/{server,client,common}`.
 
 Follow OpenNox's project-local temporary storage discipline (`node tools/with-project-tmp.mjs` / `python3 tools/run-extra-life-check.py` and `projectTmpFile()`) for every capture, export, and trace analysis command — never write traces, screenshots, or reports to system `/tmp`.
 
@@ -41,7 +41,7 @@ OpenNox records lock-free circular typed-array ring buffers (`65,536` events per
 
 3. **Instrument Hot Paths Without Dynamic String Churn**
    - Wrap new subsystems with `rendererLane.begin(category, name)` / `try { ... } finally { rendererLane.end(span); }` on the client or `authorityLane.begin(category, name)` / `authorityLane.end(span)` on the server.
-   - Always pass **static string literals** (or constructor names cached once at registration) for `category` and `name` so `@dev-zetta/microprofiler`'s 1,024-entry string table stays bounded and inactive/closed-panel overhead remains well below `0.25 ms` p95.
+   - Always pass **static string literals** (or constructor names cached once at registration) for `category` and `name` so `@zetta-app/microprofiler`'s 1,024-entry string table stays bounded and inactive/closed-panel overhead remains well below `0.25 ms` p95.
 
 4. **Verify Before vs. After & Visual/Behavioral Parity**
    - Re-run the identical capture command after applying an optimization and report before/after `p95Ms`, `maximumMs`, `exclusiveMs`, and `calls` for the targeted spans alongside frame/tick wall-clock metrics.
