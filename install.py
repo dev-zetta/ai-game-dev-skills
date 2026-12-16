@@ -2,8 +2,10 @@
 
 import argparse
 import json
+import os
 import re
 import shutil
+import sys
 from pathlib import Path
 
 
@@ -410,7 +412,10 @@ def install_plugin_bundle(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", choices=PROFILES, default="all")
-    parser.add_argument("--dest", type=Path, default=Path.home() / ".agents" / "skills")
+    parser.add_argument(
+        "--dest", type=Path, default=None,
+        help="Skill directory (default: ~/.agents/skills, or PROJECT/.agents/skills with --codex-project).",
+    )
     parser.add_argument(
         "--copy",
         action="store_true",
@@ -454,7 +459,8 @@ def main() -> None:
         metavar="FILE",
         help="Create or update the <!-- storage-policy:start/end --> SSD wearout & space conservation rule block in FILE.",
     )
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
         "--install-plugin",
         nargs="?",
         const=Path.home() / ".gemini" / "config" / "plugins" / "ai-game-dev-skills",
@@ -463,36 +469,131 @@ def main() -> None:
         metavar="DIR",
         help="Install a complete Antigravity plugin bundle (skills, 16 agents, storage rule, and MCP config) into DIR (defaults to ~/.gemini/config/plugins/ai-game-dev-skills).",
     )
+    mode.add_argument(
+        "--install-codex", action="store_true",
+        help="Install copied skills and bundled MCP servers for Codex (Python 3.11+); preserve unrelated settings.",
+    )
+    parser.add_argument(
+        "--codex-home", type=Path,
+        help="Codex configuration root (default: CODEX_HOME, otherwise ~/.codex). Does not redirect user skills.",
+    )
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument(
+        "--codex-project", type=Path, metavar="DIR",
+        help="Install into DIR/.codex/config.toml and DIR/.agents/skills; Codex requires a trusted project.",
+    )
+    scope.add_argument(
+        "--codex-profile", metavar="NAME",
+        help="Target CODEX_HOME/NAME.config.toml (Codex 0.134.0+); separate from the --profile skill selection.",
+    )
+    parser.add_argument(
+        "--node-command", metavar="EXECUTABLE",
+        help="Codex MCP Node executable (default: node on PATH). One executable, not a shell command.",
+    )
+    parser.add_argument(
+        "--clangd-bin", metavar="EXECUTABLE",
+        help="Set CLANGD_BIN for Codex's cpp-clangd MCP; default: inherit CLANGD_BIN or use clangd on PATH.",
+    )
+    parser.add_argument(
+        "--dry-run", action="store_true",
+        help="Preview a Codex install or rollback without creating directories, backups, or files.",
+    )
+    parser.add_argument(
+        "--rollback", nargs="?", const="latest", metavar="REVISION",
+        help="With --install-codex, undo the latest applied transaction (or its printed revision ID).",
+    )
     parser.add_argument(
         "--no-clangd",
         action="store_true",
-        help="Exclude the zero-dependency cpp-clangd MCP server from --install-plugin.",
+        help="Exclude the zero-dependency cpp-clangd MCP server from --install-plugin or --install-codex.",
     )
     parser.add_argument(
         "--openarcanum-root",
         type=Path,
         default=None,
         metavar="DIR",
-        help="Optional OpenArcanum checkout path to register openarcanum-oracle in plugin mcp_config.json.",
+        help="Optional OpenArcanum checkout path to register openarcanum-oracle for Antigravity or Codex.",
     )
     parser.add_argument(
         "--sbgame-root",
         type=Path,
         default=None,
         metavar="DIR",
-        help="Optional SBGame checkout path to register sbgame-oracle in plugin mcp_config.json.",
+        help="Optional SBGame checkout path to register sbgame-oracle for Antigravity or Codex.",
     )
     parser.add_argument(
         "--opennox-root",
         type=Path,
         default=None,
         metavar="DIR",
-        help="Optional OpenNox checkout path to register opennox-re in plugin mcp_config.json.",
+        help="Optional OpenNox checkout path to register opennox-re for Antigravity or Codex.",
     )
     args = parser.parse_args()
+    codex_only = (
+        args.codex_home is not None or args.codex_project is not None
+        or args.codex_profile is not None or args.node_command is not None
+        or args.clangd_bin is not None or args.dry_run or args.rollback is not None
+    )
+    if codex_only and not args.install_codex:
+        parser.error("--codex-*, --node-command, --clangd-bin, --dry-run, and --rollback require --install-codex")
+    if args.install_codex:
+        incompatible = [name for name, enabled in (
+            ("--overwrite", args.overwrite), ("--replace-symlinks", args.replace_symlinks),
+            ("--skip-existing", args.skip_existing), ("--git-exclude", args.git_exclude),
+            ("--install-rule", args.install_rule),
+        ) if enabled]
+        if incompatible:
+            parser.error(
+                f"{', '.join(incompatible)} cannot be combined with --install-codex; "
+                "Codex updates use ownership checks and transactional rollback"
+            )
+        if sys.version_info < (3, 11):
+            parser.error("--install-codex requires Python 3.11 or newer (standard-library TOML validation)")
+        if args.rollback is not None and (
+            args.dest is not None or args.profile != "all" or args.engine_only or args.no_ecc
+            or args.no_clangd or args.node_command is not None or args.clangd_bin is not None
+            or args.openarcanum_root is not None or args.sbgame_root is not None
+            or args.opennox_root is not None or args.copy
+        ):
+            parser.error("--rollback accepts only Codex scope options and --dry-run, not installation options")
     include_ecc = not args.no_ecc
     try:
-        if args.install_plugin is not None:
+        if args.install_codex:
+            # Keep the newer Python/TOML requirement local to the new mode.
+            # A preview must not leave a __pycache__ in the source checkout.
+            sys.dont_write_bytecode = True
+            from codex_install import install_codex, rollback_codex
+
+            codex_home = args.codex_home or Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+            if args.rollback is not None:
+                rollback_codex(
+                    codex_home,
+                    project_root=args.codex_project,
+                    codex_profile=args.codex_profile,
+                    revision=args.rollback,
+                    dry_run=args.dry_run,
+                )
+            else:
+                skills_dir = args.dest or (
+                    (args.codex_project if args.codex_project is not None else Path.home())
+                    / ".agents" / "skills"
+                )
+                install_codex(
+                    REPO,
+                    selected_skills(args.profile, engine_only=args.engine_only, include_ecc=include_ecc),
+                    codex_home=codex_home,
+                    skills_dir=skills_dir,
+                    project_root=args.codex_project,
+                    codex_profile=args.codex_profile,
+                    include_clangd=not args.no_clangd,
+                    node_command=args.node_command if args.node_command is not None else "node",
+                    clangd_bin=args.clangd_bin,
+                    openarcanum_root=args.openarcanum_root,
+                    sbgame_root=args.sbgame_root,
+                    opennox_root=args.opennox_root,
+                    dry_run=args.dry_run,
+                )
+        elif args.install_plugin is not None:
             install_plugin_bundle(
                 args.install_plugin,
                 args.profile,
@@ -504,7 +605,7 @@ def main() -> None:
             )
         else:
             install(
-                args.dest,
+                args.dest or Path.home() / ".agents" / "skills",
                 args.profile,
                 replace_symlinks=args.replace_symlinks,
                 skip_existing=args.skip_existing,

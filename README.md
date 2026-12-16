@@ -1,10 +1,34 @@
 # AI Game Dev Skills
 
-A portable, context-budget-friendly Antigravity plugin and skill collection for game architecture, AI, save systems, playtesting, renderer performance, SSD wearout/storage conservation, binary/engine parity reimplementation, isolated release validation, and a lean game-dev-curated fork of **ECC** (17 engineering skills, 16 focused subagents, and a zero-dependency local memory MCP server). Includes shared engine-agnostic skills alongside project profiles for **OpenArcanum**, **SBGame**, **OpenNox**, **Uniginex (HeavenBench)**, and **TES3MP (MWNet)**.
+A portable, context-budget-friendly Antigravity plugin and Codex skill/MCP collection for game architecture, AI, save systems, playtesting, renderer performance, SSD wearout/storage conservation, binary/engine parity reimplementation, isolated release validation, and a lean game-dev-curated fork of **ECC** (17 engineering skills, 16 focused subagents, and a zero-dependency local memory MCP server). Includes shared engine-agnostic skills alongside project profiles for **OpenArcanum**, **SBGame**, **OpenNox**, **Uniginex (HeavenBench)**, and **TES3MP (MWNet)**.
+
+## Install in Codex
+
+The dedicated mode, introduced in v2.3.0, copies the selected bundled skills into Codex's `.agents/skills` directory and registers **`game-dev-memory`** and **`cpp-clangd`** in Codex TOML configuration. It requires Python 3.11+ and preserves unrelated configuration text. Both MCP servers need Node 18+ at runtime; semantic C++ tools also need `clangd`.
+
+```sh
+# Preview all changes first; this does not create files or backups.
+python3 install.py --install-codex --profile core --dry-run
+
+# Apply the same plan when ready. Repeating it is a no-op if nothing changed.
+python3 install.py --install-codex --profile core
+
+# Alternatively, install a complete project-specific selection locally.
+python3 install.py --install-codex --codex-project /path/to/TES3MP --profile tes3mp --dry-run
+
+# Preview rollback of the latest user-scope installation/update.
+python3 install.py --install-codex --rollback --dry-run
+```
+
+Use `--codex-home DIR` to target a different Codex configuration directory. User skills still default to `~/.agents/skills`; use `--dest DIR` as well for a fully isolated user-scope install. Project mode defaults to `<project>/.codex/config.toml` and `<project>/.agents/skills` and does not mark the project trusted.
+
+`--profile tes3mp` selects this repository's skills. The separate `--codex-profile NAME` selects `$CODEX_HOME/NAME.config.toml`, using the Codex 0.134.0+ profile convention. The two flags have different purposes.
+
+See **[Codex setup, CachyOS prerequisites, portability, updates, rollback, and tests](docs/codex.md)** for complete instructions, conflict handling, optional project MCPs, and an isolated test recipe. The existing Antigravity and standalone skill commands below retain their behavior.
 
 ## Install in Antigravity
 
-Clone the repository to a stable directory on each PC (for example `~/dev/ai-game-dev-skills`) and run `install.py` with Python 3.9 or newer.
+Clone the repository to a stable directory on each PC (for example `~/dev/ai-game-dev-skills`) and run `install.py` with Python 3.10 or newer (3.11+ for the Codex mode).
 
 ### Recommended setup (Antigravity plugin + per-workspace engine profiles)
 
@@ -59,7 +83,7 @@ Forked from ECC and pruned to the languages and roles used across these game cod
 ## Bundled MCPs (`mcp/`)
 
 - **`game-dev-memory` (`mcp/memory/memory-mcp.mjs`)**: Zero-dependency Node 18+ stdio MCP server forked from ECC's memory vault (`memory_save`, `memory_search`, `memory_read`, `memory_doctor`). Uses an inline strict JSON Schema validator so no `npm install` or `node_modules` is required.
-- **`cpp-clangd` (`mcp/clangd/clangd-mcp.mjs`)**: Zero-dependency Node 18+ stdio MCP server bridging `clangd` LSP for semantic C/C++ navigation (`cpp_status`, `cpp_symbol_search`, `cpp_document_symbols`, `cpp_definition`, `cpp_references`, `cpp_hover`, `cpp_diagnostics`). Spawns `clangd` lazily on first C++ query and auto-discovers `compile_commands.json` per repository (`--no-clangd` to omit). On each machine, install `clangd` (`sudo apt install clangd` / `brew install llvm` / `winget install LLVM.LLVM`) and configure CMake with `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`.
+- **`cpp-clangd` (`mcp/clangd/clangd-mcp.mjs`)**: Zero-dependency Node 18+ stdio MCP server bridging `clangd` LSP for semantic C/C++ navigation (`cpp_status`, `cpp_symbol_search`, `cpp_document_symbols`, `cpp_definition`, `cpp_references`, `cpp_hover`, `cpp_diagnostics`). Spawns `clangd` lazily on first C++ query and auto-discovers `compile_commands.json` per repository (`--no-clangd` to omit). On each machine, install `clangd` (CachyOS/Arch: `sudo pacman -Syu --needed clang`; Debian/Ubuntu: `sudo apt install clangd`; macOS: `brew install llvm`; Windows: `winget install LLVM.LLVM`) and configure CMake with `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`.
 - **Project-specific Oracle / RE templates (`mcp/templates/`)**:
   - `openarcanum-oracle.json` → `<OpenArcanum>/scripts/oracle/oracle-mcp-server.mts`
   - `sbgame-oracle.json` → `<SBGame>/tools/oracle-mcp/server.mjs`
