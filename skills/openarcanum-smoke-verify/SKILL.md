@@ -35,6 +35,9 @@ extraction trees, or logs there. Always preserve required OS IPC paths such as
 4. **Qualify Packaged Linux AppImages in Clean XDG Profiles**
    - Verify packaged offline import, renderer sandbox isolation (`nodeIntegration: false`, `contextIsolation: true`, `sandbox: true`), two-session campaign play, and fresh-process checkpoint reload via `scripts/verify-alpha-package-desktop.mts --profile-root ... --xvfb`.
 
+5. **Pair Headless Verification with Live Visual WebGPU Playtesting**
+   - Never rely on headless unit or smoke tests alone for gameplay, UI/HUD, dialogue, inventory, or renderer changes. Visually inspect live WebGPU screenshots (`--game-screenshot=local-data/research/<date>-<topic>` or interactive `openarcanum-playtest-perfetto`) and cross-check original-game parity with `arcanum-oracle-audit`.
+
 Read [local-tmp, test isolation, and profiling](references/local-tmp-and-profiling.md)
 for exact CLI invocations, single-case suite lists, standalone authority profiling,
 and clean-profile AppImage verification commands.

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "openarcanum-playtest": {
+      "command": "node",
+      "args": [
+        "<OPENARCANUM_REPO>/scripts/with-local-tmp.mts",
+        "node",
+        "<OPENARCANUM_REPO>/scripts/playtest/playtest-mcp-server.mts"
+      ]
+    }
+  }
+}

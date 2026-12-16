@@ -298,8 +298,9 @@ class CodexInstallerTests(unittest.TestCase):
         self.install("--codex-project", project, "--profile", "openarcanum",
                      "--engine-only")
         names = skill_names(project / ".agents" / "skills")
-        self.assertEqual(len(names), 28)
+        self.assertEqual(len(names), 29)
         self.assertIn("arcanum-oracle-audit", names)
+        self.assertIn("openarcanum-playtest-perfetto", names)
         self.assertIn("openarcanum-smoke-verify", names)
         self.assertEqual(sum(name.startswith("pixijs") for name in names), 26)
 
@@ -307,7 +308,7 @@ class CodexInstallerTests(unittest.TestCase):
         self.install("--profile", "core", "--no-ecc")
         self.assertEqual(skill_names(self.skills), CORE_GAME_SKILLS)
         self.install("--profile", "all")
-        self.assertEqual(len(skill_names(self.skills)), 71)
+        self.assertEqual(len(skill_names(self.skills)), 72)
 
     def test_profile_update_prunes_only_owned_skills(self):
         custom = self.skills / "my-custom-skill" / "SKILL.md"
@@ -501,7 +502,14 @@ class CodexInstallerTests(unittest.TestCase):
         servers = self.config_data()["mcp_servers"]
         for profile, relative, name in definitions:
             self.assertEqual(servers[name]["args"], [str(self.root / (profile + " project") / relative)])
+        self.assertNotIn("openarcanum-playtest", servers)
         self.assertNotIn("opennox-playtest", servers)
+        oa_root = self.root / "openarcanum project"
+        oa_with_tmp = oa_root / "scripts" / "with-local-tmp.mts"
+        oa_playtest_srv = oa_root / "scripts" / "playtest" / "playtest-mcp-server.mts"
+        oa_playtest_srv.parent.mkdir(parents=True, exist_ok=True)
+        oa_with_tmp.write_text("// local tmp launcher fixture\n")
+        oa_playtest_srv.write_text("// openarcanum playtest mcp fixture\n")
         nox_root = self.root / "opennox project"
         with_tmp = nox_root / "tools" / "with-project-tmp.mjs"
         playtest_srv = nox_root / "tools" / "opennox-playtest-mcp" / "server.mjs"
@@ -510,6 +518,7 @@ class CodexInstallerTests(unittest.TestCase):
         playtest_srv.write_text("// playtest mcp fixture\n")
         self.install("--profile", "core", *args)
         servers = self.config_data()["mcp_servers"]
+        self.assertEqual(servers["openarcanum-playtest"]["args"], [str(oa_with_tmp), "node", str(oa_playtest_srv)])
         self.assertEqual(servers["opennox-playtest"]["args"], [str(with_tmp), "node", str(playtest_srv)])
 
     def test_missing_optional_server_fails_before_writes(self):
@@ -641,7 +650,7 @@ class CodexInstallerTests(unittest.TestCase):
         self.assertEqual(tree_snapshot(memory.parent.parent, mtimes=False), bundle_before)
         # A failed transaction must not poison subsequent installs or ownership.
         self.install("--profile", "all")
-        self.assertEqual(len(skill_names(self.skills)), 71)
+        self.assertEqual(len(skill_names(self.skills)), 72)
 
     def test_interrupted_process_can_recover_from_its_prepared_journal(self):
         self.write_config()

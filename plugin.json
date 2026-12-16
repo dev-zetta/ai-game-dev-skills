@@ -1,7 +1,7 @@
 {
   "name": "ai-game-dev-skills",
   "displayName": "AI Game Dev Skills",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Lean game-development agent harness for Antigravity and Codex: engine-agnostic & ECC-curated engineering skills, C++ fuzzing/sanitizer workflows, 16 game-dev subagents, zero-dependency memory & clangd C++ MCPs, reversible Codex installation, oracle/RE/playtest MCP templates, always-on SSD storage rules, and project profiles (OpenArcanum, SBGame, OpenNox, Uniginex/HeavenBench, TES3MP/MWNet).",
   "repository": "https://github.com/dev-zetta/ai-game-dev-skills",
   "suggestedPrompts": [

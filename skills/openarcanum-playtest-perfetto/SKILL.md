@@ -1,0 +1,100 @@
+---
+name: openarcanum-playtest-perfetto
+description: >-
+  Interactively playtest OpenArcanum live on WebGPU (walk around, talk to NPCs,
+  advance quests, loot corpses and chests, pick up ground items, drive HUD modals,
+  and visually inspect screenshots) and record or query Google Perfetto traces via
+  PerfettoSQL (trace_processor_shell) using the openarcanum-playtest MCP server or CLI.
+license: MIT
+---
+
+# OpenArcanum Live Interactive Playtest & Perfetto Profiling
+
+Use this skill whenever you need to **play OpenArcanum interactively** (walking around maps, talking through `.dlg` trees, completing quests, looting corpses/chests, picking up ground items, opening HUD modals, and visually inspecting live WebGPU screenshots) or **profile WebGPU / Dawn / Vulkan / V8 / Blink / MicroProfiler traces with Google Perfetto**.
+
+Never rely on headless unit or smoke assertions alone for gameplay, HUD, dialogue, inventory, or renderer changes — always capture and **visually inspect** live WebGPU PNG frames and pair parity checks with `arcanum-oracle-audit`.
+
+## Prerequisites & Local Tooling
+
+All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-data/` and `OpenArcanum/local-tmp/`:
+
+1. **Perfetto Trace Processor (`v59.1`)**:
+   - Installed locally at `OpenArcanum/local-data/tools/perfetto/trace_processor_shell` via:
+     ```sh
+     cd OpenArcanum
+     node scripts/with-local-tmp.mts python3 scripts/playtest/install-perfetto.py
+     ```
+2. **Built Engine, Desktop Harness & UI**:
+   - Ensure `dist/` and `dist-electron/` are up to date (`npm run build:desktop && npm run build:ui`).
+3. **MCP Server & CLI**:
+   - MCP server: `openarcanum-playtest` (`OpenArcanum/scripts/playtest/playtest-mcp-server.mts`)
+   - Direct CLI (always wrapped in `with-local-tmp.mts`, running heavy Electron jobs sequentially):
+     `node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts <subcommand> ...`
+
+## Interactive Live Gameplay Workflow
+
+1. **Launch a persistent WebGPU session** (add `--show` for a visible desktop window):
+   ```sh
+   cd OpenArcanum
+   node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts launch
+   node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts start-game --mode pregen --pregen-index 0
+   ```
+2. **Inspect live game state (`status`)**:
+   - Returns `phase`, `renderer` (`webgpu` + GPU adapter), `mapId`, `hero` (`tile`, `hp`, `fatigue`, `gold`, `level`), `activeDialogue` (with clickable `options`), `openLoot`, `inventory`, `quests`, `recruitedFollowers`, `nearbyEntities` (NPCs, corpses, chests, doors, ground items with resolved retail names and tile distances), and `diagnostics` (`errors`, `failedRequests`).
+   ```sh
+   node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts status
+   ```
+3. **Play the game step-by-step**:
+   - **Talk & advance quests**:
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts dialogue --index 0
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 63CD9DA0
+     ```
+   - **Walk anywhere on the map** (tile coordinates):
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts walk --x 82586 --y 92964
+     ```
+   - **Loot corpses & chests or pick up ground items** (by entity name or `sourcePath` substring):
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target "Preston Radcliffe"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts loot --action take-all
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts loot --action close
+     ```
+   - **Open HUD modals or send keys/clicks**:
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window inventory
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window logbook
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window none
+     ```
+4. **Capture & visually inspect live WebGPU screenshots**:
+   - Always open and visually inspect captured PNGs after UI or gameplay actions:
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts screenshot --out-dir 2026-12-16-playtest --name step-1.png
+     ```
+5. **Always stop the session when finished** (and prune bulky intermediate captures):
+   ```sh
+   node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts stop
+   ```
+
+## Google Perfetto Recording & PerfettoSQL Analysis
+
+Query **both** live Electron `contentTracing` captures (`.pftrace.json` covering WebGPU, Dawn/Vulkan GPU, V8 JS/GC, Blink, and Viz compositor) and OpenArcanum's 3-lane MicroProfiler exports (`.trace.json`):
+
+1. **Record a bounded live Perfetto trace during gameplay** (keep recordings short to conserve SSD space):
+   ```sh
+   node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts perfetto-start
+   node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts walk --x 82586 --y 92964
+   node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts perfetto-stop --out-dir 2026-12-16-perfetto --name crash-site-walk
+   ```
+2. **Analyze with built-in PerfettoSQL presets** (`top_slices`, `long_slices`, `webgpu_gpu`, `v8_js`, `process_threads`):
+   ```sh
+   node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts perfetto-query \
+     --trace local-data/research/2026-12-16-perfetto/crash-site-walk.pftrace.json \
+     --preset webgpu_gpu
+   ```
+3. **Run custom PerfettoSQL queries**:
+   ```sh
+   node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts perfetto-query \
+     --trace local-data/research/2026-12-16-perfetto/crash-site-walk.pftrace.json \
+     --sql "SELECT name, COUNT(*) AS n, ROUND(MAX(dur)/1e6, 2) AS max_ms FROM slice GROUP BY name ORDER BY SUM(dur) DESC LIMIT 15"
+   ```

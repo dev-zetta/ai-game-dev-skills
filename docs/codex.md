@@ -166,9 +166,9 @@ python3 install.py --install-codex --profile openarcanum \
 
 | Option | Registered server | Required file relative to the supplied checkout |
 | --- | --- | --- |
-| `--openarcanum-root DIR` | `openarcanum-oracle` | `scripts/oracle/oracle-mcp-server.mts` |
+| `--openarcanum-root DIR` | `openarcanum-oracle` (plus `openarcanum-playtest` if present) | `scripts/oracle/oracle-mcp-server.mts` (`scripts/playtest/playtest-mcp-server.mts` optional) |
 | `--sbgame-root DIR` | `sbgame-oracle` | `tools/oracle-mcp/server.mjs` |
-| `--opennox-root DIR` | `opennox-re` | `tools/nox-re-mcp/server.mjs` |
+| `--opennox-root DIR` | `opennox-re` (plus `opennox-playtest` if present) | `tools/nox-re-mcp/server.mjs` (`tools/opennox-playtest-mcp/server.mjs` optional) |
 
 Each file is validated before any installation writes. These external project
 servers are referenced in their own checkouts, not copied into the bundled

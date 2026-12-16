@@ -50,6 +50,7 @@ CORE_SKILLS = GAME_CORE_SKILLS | ECC_CORE_SKILLS
 
 OPENARCANUM_SKILLS = frozenset({
     "arcanum-oracle-audit",
+    "openarcanum-playtest-perfetto",
     "openarcanum-smoke-verify",
 })
 
@@ -373,13 +374,26 @@ def install_plugin_bundle(
         }
 
     if openarcanum_root is not None:
-        server = openarcanum_root.expanduser().resolve() / "scripts" / "oracle" / "oracle-mcp-server.mts"
+        oa_root = openarcanum_root.expanduser().resolve()
+        server = oa_root / "scripts" / "oracle" / "oracle-mcp-server.mts"
         if not server.is_file():
             raise ValueError(f"OpenArcanum oracle MCP server not found at {server}")
         mcp_servers["openarcanum-oracle"] = {
             "command": "node",
             "args": [str(server)],
         }
+        playtest_server = oa_root / "scripts" / "playtest" / "playtest-mcp-server.mts"
+        if playtest_server.is_file():
+            with_tmp = oa_root / "scripts" / "with-local-tmp.mts"
+            playtest_args = (
+                [str(with_tmp), "node", str(playtest_server)]
+                if with_tmp.is_file()
+                else [str(playtest_server)]
+            )
+            mcp_servers["openarcanum-playtest"] = {
+                "command": "node",
+                "args": playtest_args,
+            }
 
     if sbgame_root is not None:
         server = sbgame_root.expanduser().resolve() / "tools" / "oracle-mcp" / "server.mjs"
