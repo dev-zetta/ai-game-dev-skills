@@ -42,7 +42,7 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
    node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts start-game --mode pregen --pregen-index 0
    ```
 2. **Inspect live game state (`status`)**:
-   - Returns `phase`, `renderer` (`webgpu` + GPU adapter), `mapId`, `hero` (`tile`, `hp`, `fatigue`, `gold`, `level`, `xp`, `unspentPoints`, `charisma`), `activeDialogue` (with clickable `options`), `openLoot`, `openBarter` (merchant gold, buy `offers`, and `sellOffers`), `inventory`, `equipped`, `quests`, `recruitedFollowers`, `discoveredAreas`, `currentArea`, `kills`, `xpEarned`, `nearbyEntities` (NPCs, corpses, chests, `Portal` doors with `portalOpen`, and ground items with resolved retail names and tile distances), and `diagnostics` (`errors`, `failedRequests`, `localServerState`, `localServerDiagnostics`).
+   - Returns `phase`, `renderer` (`webgpu` + GPU adapter), `mapId`, `hero` (`tile`, `hp`, `fatigue`, `gold`, `level`, `xp`, `unspentPoints`, `charisma`), `activeDialogue` (with clickable `options`), `openLoot`, `openBarter` (merchant gold, buy `offers`, and `sellOffers`), `inventory`, `equipped`, `quests`, `recruitedFollowers`, `discoveredAreas`, `currentArea`, `kills`, `xpEarned`, `nearbyEntities` (NPCs, corpses, chests, `Portal` doors with `portalOpen`, interactive `Scenery`/`Portal` sub-map transitions with `subMapTarget` and `subMapLabel`, and ground items with resolved retail names and tile distances), and `diagnostics` (`errors`, `failedRequests`, `localServerState`, `localServerDiagnostics`).
    ```sh
    node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts status
    ```
@@ -60,6 +60,12 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
      ```sh
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target e27b1a317a071b4126e2206d4fa03a1
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts walk --x 84155 --y 90228
+     ```
+   - **Traverse multi-level sub-map dungeons & mansions (`Trap Door`, `Ladder`, `Grand Stairs`, mansion doors)** (dynamically loads and transitions both `AuthorityServer` and `ClientEngine` across sub-maps such as `PSchuylers Lev 1..3-fixed` and `Bates Mansion Lev 1..2`, carrying recruited followers along):
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target c0d77f6cacdf
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 736689aef739
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 1ee452ff7e59
      ```
    - **Barter with shopkeepers (`barterWin`)** (opened via `"What do you have for sale?"` in dialogue):
      ```sh
