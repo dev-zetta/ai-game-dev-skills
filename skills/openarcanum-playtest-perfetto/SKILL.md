@@ -4,7 +4,7 @@ description: >-
   Interactively playtest OpenArcanum live on WebGPU (walk around, talk to NPCs,
   advance quests, open building doors with roof cutaways, barter with merchants,
   loot corpses and chests, equip items, examine quest clues, fight monsters,
-  travel overland across streamed world sectors, drive HUD modals, and visually
+  travel overland across sparse mountain/ocean streamed world sectors, sail ships across ocean routes, drive HUD modals, and visually
   inspect screenshots) and record or query Google Perfetto traces via
   PerfettoSQL (trace_processor_shell) using the openarcanum-playtest MCP server or CLI.
 license: MIT
@@ -61,11 +61,13 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target e27b1a317a071b4126e2206d4fa03a1
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts walk --x 84155 --y 90228
      ```
-   - **Traverse multi-level sub-map dungeons & mansions (`Trap Door`, `Ladder`, `Grand Stairs`, mansion doors)** (dynamically loads and transitions both `AuthorityServer` and `ClientEngine` across sub-maps such as `PSchuylers Lev 1..3-fixed` and `Bates Mansion Lev 1..2`, carrying recruited followers along):
+   - **Traverse multi-level sub-map dungeons & mansions (`Trap Door`, `Ladder`, `Grand Stairs`, `Mine Entrance`, `Dwarven Stairs`)** (dynamically loads and streams matched `3x3` sector windows across both `AuthorityServer` and `ClientEngine` for `PSchuylers Lev 1..3-fixed`, `Bates Mansion Lev 1..2`, and the 36-sector 3-level `BMC` Black Mountain Clan mines, evicting departed floor-tile `Sprite` graphs and WebGPU textures while carrying recruited followers along):
      ```sh
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target c0d77f6cacdf
-     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 736689aef739
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 1ee452ff7e59
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target d87a83022af8
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target ad8ac993fce2
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 55c2ddb9e517
      ```
    - **Barter with shopkeepers (`barterWin`)** (opened via `"What do you have for sale?"` in dialogue):
      ```sh
@@ -89,10 +91,13 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
      ```sh
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts attack --target 84C3D675
      ```
-   - **Travel overland across Arcanum** (pre-streaming client & authority sectors, e.g. Crash Site → Shrouded Hills → Tarant):
+   - **Travel overland & sail across sparse mountain/ocean regions** (pre-streaming client & authority sectors across Crash Site → Shrouded Hills → Tarant → The Black Mountain Mines → Ashbury Docks, and sailing aboard Captain Edward Teach's ship to the Isle of Despair):
      ```sh
-     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "Shrouded Hills"
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "Tarant"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "The Black Mountain Mines"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "Ashbury"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 1E7AA4DE
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts dialogue --text "Isle of Despair"
      ```
    - **Allocate Character Points or open HUD modals / send keys & clicks**:
      ```sh
