@@ -2,9 +2,10 @@
 name: openarcanum-playtest-perfetto
 description: >-
   Interactively playtest OpenArcanum live on WebGPU (walk around, talk to NPCs,
-  advance quests, loot corpses and chests, equip items, examine quest clues,
-  fight monsters, travel overland across streamed world sectors, drive HUD modals,
-  and visually inspect screenshots) and record or query Google Perfetto traces via
+  advance quests, open building doors with roof cutaways, barter with merchants,
+  loot corpses and chests, equip items, examine quest clues, fight monsters,
+  travel overland across streamed world sectors, drive HUD modals, and visually
+  inspect screenshots) and record or query Google Perfetto traces via
   PerfettoSQL (trace_processor_shell) using the openarcanum-playtest MCP server or CLI.
 license: MIT
 ---
@@ -41,7 +42,7 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
    node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts start-game --mode pregen --pregen-index 0
    ```
 2. **Inspect live game state (`status`)**:
-   - Returns `phase`, `renderer` (`webgpu` + GPU adapter), `mapId`, `hero` (`tile`, `hp`, `fatigue`, `gold`, `level`), `activeDialogue` (with clickable `options`), `openLoot`, `inventory`, `equipped`, `quests`, `recruitedFollowers`, `discoveredAreas`, `currentArea`, `kills`, `xpEarned`, `nearbyEntities` (NPCs, corpses, chests, doors, ground items with resolved retail names and tile distances), and `diagnostics` (`errors`, `failedRequests`).
+   - Returns `phase`, `renderer` (`webgpu` + GPU adapter), `mapId`, `hero` (`tile`, `hp`, `fatigue`, `gold`, `level`, `xp`, `unspentPoints`, `charisma`), `activeDialogue` (with clickable `options`), `openLoot`, `openBarter` (merchant gold, buy `offers`, and `sellOffers`), `inventory`, `equipped`, `quests`, `recruitedFollowers`, `discoveredAreas`, `currentArea`, `kills`, `xpEarned`, `nearbyEntities` (NPCs, corpses, chests, `Portal` doors with `portalOpen`, and ground items with resolved retail names and tile distances), and `diagnostics` (`errors`, `failedRequests`, `localServerState`, `localServerDiagnostics`).
    ```sh
    node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts status
    ```
@@ -54,6 +55,18 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
    - **Walk anywhere on the map** (tile coordinates):
      ```sh
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts walk --x 82586 --y 92964
+     ```
+   - **Open/close building doors & gates (`Portal`) and walk indoors** (triggers connected-component `RoofLayer` roof cutaways):
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target e27b1a317a071b4126e2206d4fa03a1
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts walk --x 84155 --y 90228
+     ```
+   - **Barter with shopkeepers (`barterWin`)** (opened via `"What do you have for sale?"` in dialogue):
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts dialogue --text "for sale"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts barter --action buy --item "Large Spring"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts barter --action sell --item "Thermometer"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts barter --action close
      ```
    - **Loot corpses & chests or pick up ground items** (by entity name or `sourcePath` substring):
      ```sh
@@ -70,15 +83,17 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
      ```sh
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts attack --target 84C3D675
      ```
-   - **Travel overland across Arcanum** (pre-streaming client & authority sectors, e.g. Crash Site → Shrouded Hills):
+   - **Travel overland across Arcanum** (pre-streaming client & authority sectors, e.g. Crash Site → Shrouded Hills → Tarant):
      ```sh
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "Shrouded Hills"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "Tarant"
      ```
-   - **Open HUD modals or send keys/clicks**:
+   - **Allocate Character Points or open HUD modals / send keys & clicks**:
      ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --allocate charisma
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window inventory
-     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window quests
-     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window map
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window records
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window overland
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window none
      ```
 4. **Capture & visually inspect live WebGPU screenshots**:
