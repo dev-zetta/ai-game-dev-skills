@@ -3,7 +3,8 @@ name: openarcanum-playtest-perfetto
 description: >-
   Interactively playtest OpenArcanum live on WebGPU (walk around, talk to NPCs,
   advance quests, open building doors with roof cutaways, barter with merchants,
-  loot corpses and chests, equip items, examine quest clues, fight monsters,
+  loot corpses and chests, equip items, examine quest clues and books, fight monsters,
+  traverse elven and dark-elf treetop cities and multi-level dungeons,
   travel overland across sparse mountain/ocean streamed world sectors, sail ships across ocean routes, drive HUD modals, and visually
   inspect screenshots) and record or query Google Perfetto traces via
   PerfettoSQL (trace_processor_shell) using the openarcanum-playtest MCP server or CLI.
@@ -61,7 +62,7 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target e27b1a317a071b4126e2206d4fa03a1
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts walk --x 84155 --y 90228
      ```
-   - **Traverse multi-level sub-map dungeons, mansions & dwarven strongholds (`Trap Door`, `Ladder`, `Grand Stairs`, `Mine Entrance`, `Dwarven Stairs`, `Wheel Clan Hidden Entrance`, `Secret Stone Passage`)** (dynamically loads and streams matched `3x3` sector windows across both `AuthorityServer` and `ClientEngine` for `PSchuylers Lev 1..3-fixed`, `Bates Mansion Lev 1..2`, the 36-sector 3-level `BMC` Black Mountain Clan mines, and the sparse 12×12 multi-tier `Wheel Clan` dwarven city — including illusion-gated cliff entry via equipped `Kathorin Crystal Spectacles` and Randver's throne-room secret passage to King Loghaire — while preserving dual-ambient `LightLayer` targets and evicting departed floor-tile `Sprite` graphs):
+   - **Traverse multi-level sub-map dungeons, mansions, dwarven strongholds & elven/dark-elf treetop cities (`Trap Door`, `Ladder`, `Grand Stairs`, `Mine Entrance`, `Dwarven Stairs`, `Wheel Clan Hidden Entrance`, `Secret Stone Passage`, `Qintarra Guard` `-7` entry, `Queen's Chambers Door`, `T'sen-Ang Tree Lift`, `M'in Gorad's Sanctum`)** (dynamically loads and streams matched `3x3` sector windows across both `AuthorityServer` and `ClientEngine` for `PSchuylers Lev 1..3-fixed`, `Bates Mansion Lev 1..2`, the 36-sector 3-level `BMC` Black Mountain Clan mines, the sparse 12×12 multi-tier `Wheel Clan` dwarven city, the 12-sector streamed `Qintarra` treetop city + `Qintarra-Queens Chambers`, `Stillwater Giants Cave`, and the `T'sen-Ang` Dark Elf treetop walkways + M'in Gorad's Sanctum — preserving `78x39` suspension-bridge `Facade` anchors (`ElfBridge1` / `DarkElf-Bridge1`), dual-ambient `LightLayer` targets, story-heartbeat NPC unhiding (`Myrth`, `Raven`, `M'in Gorad`), and departed floor-tile `Sprite` eviction):
      ```sh
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target c0d77f6cacdf
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 1ee452ff7e59
@@ -69,6 +70,9 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 55c2ddb9e517
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 10528b16e724
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 995b2fd2caa6
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 4f4cbc942e7f
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target ae43f9d2ed8a
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 96cd69a77646
      ```
    - **Barter with shopkeepers (`barterWin`)** (opened via `"What do you have for sale?"` in dialogue):
      ```sh
@@ -92,7 +96,7 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
      ```sh
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts attack --target 84C3D675
      ```
-   - **Travel overland & sail round-trip across sparse mountain/ocean regions** (pre-streaming client & authority sectors across Crash Site → Shrouded Hills → Tarant → The Black Mountain Mines → Ashbury Docks ↔ Isle of Despair Penal Colony → Wheel Clan → Stillwater, and awaiting async negative dialogue script targets such as Captain Edward Teach's `-15` and `-18` ocean voyages):
+   - **Travel overland & sail round-trip across sparse mountain/ocean/forest regions** (pre-streaming client & authority sectors across Crash Site → Shrouded Hills → Tarant → The Black Mountain Mines → Ashbury Docks ↔ Isle of Despair Penal Colony → Wheel Clan → Stillwater → Hardin's Pass → Qintarra → Falcon's Ache → Roseborough → T'sen-Ang → Caladon, and awaiting async negative dialogue script targets such as Captain Edward Teach's `-15`/`-18` ocean voyages and Qintarra Guard's `-7` treetop entry):
      ```sh
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "Tarant"
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "The Black Mountain Mines"
@@ -100,6 +104,10 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 1E7AA4DE
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts dialogue --text "Isle of Despair"
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "Wheel Clan"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "Stillwater"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "Qintarra"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "Roseborough"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "T'sen-Ang"
      ```
    - **Allocate Character Points or open HUD modals / send keys & clicks**:
      ```sh
