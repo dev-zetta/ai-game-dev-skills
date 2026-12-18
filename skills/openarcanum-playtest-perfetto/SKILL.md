@@ -4,6 +4,10 @@ description: >-
   Interactively playtest OpenArcanum live on WebGPU (walk around, talk to NPCs,
   advance quests, open building doors with roof cutaways, barter with merchants,
   loot corpses and chests, equip items, examine quest clues and books, fight monsters,
+  learn and cast spells across all 16 Magick Colleges on live world targets,
+  learn and craft across all 8 Technological Disciplines and Found Schematics,
+  allocate all 16 skills and train Apprentice/Expert/Master tiers with NPC trainers,
+  complete the 12 Ancient Pagan Gods altar chain culminating in Velorien,
   traverse elven and dark-elf treetop cities and multi-level dungeons,
   travel overland across sparse mountain/ocean/wastes streamed world sectors, sail ships across ocean routes, recruit companions across Dernholm, Black Root, Ashbury, Tarant, T'sen-Ang, the Temple of the Derian-Ka, and the Void exile islands, save and restore full campaign slots, banish into the Void and complete the Kerghan endgame epilogue, drive HUD modals, and visually
   inspect screenshots) and record or query Google Perfetto traces via
@@ -43,7 +47,7 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
    node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts start-game --mode pregen --pregen-index 0
    ```
 2. **Inspect live game state (`status`)**:
-   - Returns `phase`, `renderer` (`webgpu` + GPU adapter), `mapId`, `hero` (`tile`, `hp`, `fatigue`, `gold`, `level`, `xp`, `unspentPoints`, `charisma`), `activeDialogue` (with clickable `options`, including Troika `Q:<questId>` dynamic `[npc 300]` quest-line macros and `@PCNAME@` substitution), `openLoot`, `openBarter` (merchant gold, buy `offers`, and `sellOffers`), `inventory`, `equipped`, `quests`, `recruitedFollowers`, `discoveredAreas`, `currentArea`, `storyState` (`0..24`), `saveSlots` (persisted full campaign save slots with map, location label, story state, hero level, and timestamp), `epilogue` (`completed`, `endingId`, `title`), `kills`, `xpEarned`, `nearbyEntities` (NPCs, corpses, chests, `Portal` doors with `portalOpen`, interactive `Scenery`/`Portal` sub-map transitions with `subMapTarget` and `subMapLabel`, interactive quest scenery like `The Dragon Pool` `b5b59aa0`, and ground items with resolved retail names and tile distances), and `diagnostics` (`errors`, `failedRequests`, `localServerState`, `localServerDiagnostics`).
+   - Returns `phase`, `renderer` (`webgpu` + GPU adapter), `mapId`, `activeWindow`, `activeBottomDrum` (`dialogPanel`, `spellsPanel`, `schematicsPanel`, `inventoryPanel`), `hero` (`tile`, `hp`, `fatigue`, `gold`, `level`, `xp`, `unspentPoints`, `aptitude`, `charisma`, `attributes`, `skills` with `ranks` and `training`, `knownSpells`, `maintainedSpells`, `disciplines`, `knownSchematics`, `blessings`, `completedAltars`), `activeDialogue` (with clickable `options`, including Troika `Q:<questId>` dynamic `[npc 300]` quest-line macros, `T:<idx1>,<idx2>` dynamic Apprentice trainer expansions, and `@PCNAME@` substitution), `openLoot`, `openBarter` (merchant gold, buy `offers`, and `sellOffers`), `inventory`, `equipped`, `quests`, `recruitedFollowers`, `discoveredAreas`, `currentArea`, `storyState` (`0..24`), `saveSlots` (persisted full campaign save slots with map, location label, story state, hero level, and timestamp), `epilogue` (`completed`, `endingId`, `title`), `kills`, `xpEarned`, `nearbyEntities` (NPCs, corpses, chests, `Portal` doors with `portalOpen`, interactive `Scenery`/`Portal` sub-map transitions with `subMapTarget` and `subMapLabel`, Ancient Pagan Gods altars, interactive quest scenery like `The Dragon Pool` `b5b59aa0`, and ground items with resolved retail names and tile distances), and `diagnostics` (`errors`, `failedRequests`, `localServerState`, `localServerDiagnostics`).
    ```sh
    node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts status
    ```
@@ -114,6 +118,38 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
      ```sh
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts attack --target 84C3D675
      ```
+   - **Learn & cast spells across all 16 Magick Colleges (`spell` / `playtest_spell`)** (offensive world-target arcane damage, corpse & XP generation, party healing/resurrection, `Unlocking Cantrip` on `Portal` doors & `Container` chests, `Divine Magic` item identification, and `Teleport` overland materialization):
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window character --college necromancy_black
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts spell --action learn --spell "Harm"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window none --drum spells
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts spell --action cast --spell "Harm" --target "Ailing Wolf"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts spell --action cast --spell "Unlocking Cantrip" --target CF01DFA8
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts spell --action cast --spell "Teleport" --destination "Tarant"
+     ```
+   - **Learn Technological Disciplines, Found Schematics & assemble crafted items (`craft` / `playtest_craft`)** (consumes real `.oamod` world/merchant ingredients from `inventoryWin` across 56 learned degrees + Found Schematics):
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts craft --action learn-degree --discipline herbology
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window schematics --discipline herbology
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts craft --action craft --schematic "Healing Salve"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts craft --action learn-schematic --schematic "Pyrotechnic Axe"
+     ```
+   - **Allocate all 16 skills & train Apprentice / Expert / Master tiers with NPC trainers** (supports Troika `.dlg` `T:`, `at`, `et`, `mt`, `tr`, and `rp` opcodes):
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --allocate-skill firearms
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target "Doc Roberts"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts dialogue --text "Apprentice"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts dialogue --text "Firearms"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts dialogue --text "Expert"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window character --skill-category tech
+     ```
+   - **Complete the 12 Ancient Pagan Gods Blessing Chain culminating in `Velorien` the All-Father** (Good Circle: `Ter'el` `88B593E2` at Falcon's Ache, `Makaal` `A5B9F34F` at The Bedokaan Village, `Alberich` `A65BCF96` in Wheel Clan, `Geshtianna` `6D0A7B65` in Stillwater → `Halcyon` `1A94315C` in Vooriden; Evil Circle: `Torg` `EAA5D98F` at Torg's Altar, `Bolo` `ECA3AB47` at Bolo's Altar, `Kerlin` `0364ED87` at Kerlin's Altar, `Shakar` `383308E0` in Kree → `Moorindal` `7F85471E` in Temple of the Derian Ka; Neutral Circle: `Kai'tan` `286EC296` at Gorgoth Pass / Altar of Kai'tan → `Altar of Velorien` `7787ec313459` in `Vendigroth Underground` Level 4 Sunken City Plaza `[1998, 1701]`, granting `+100 HP`, `+100 FT`, `+4 DX`, `+30% DR/MR`, and `+3 Melee/Firearms/Dodge/Persuasion/Pick-Pocket`):
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "The Bedokaan Village"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target A5B9F34F
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 7787ec313459
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window records --book-tab BlessCurse
+     ```
    - **Travel overland, sail across ocean routes & cross into the Void through the Endgame Epilogue (`ss = 0 → 24`)** (pre-streaming client & authority sectors across Crash Site → Shrouded Hills → Tarant → The Black Mountain Mines → Ashbury Docks ↔ Isle of Despair Penal Colony → Wheel Clan → Stillwater → Hardin's Pass → Qintarra → Falcon's Ache → Roseborough → T'sen-Ang → Caladon → Black Root Docks ↔ Isle of Thanatos (`Boat Landing on Thanatos`, `Land Bridge`, `Nasrudin's Resting Place`) → Gateway to the Wastes → Tulla → Vendigroth Ruins → Ring of Brodgar → The Void (`Arronax`, `Kryggird's Falchion`, `Kerghan the Terrible`), and awaiting async negative dialogue script targets such as Captain Edward Teach's `-15`/`-18` ocean voyages, Qintarra Guard's `-7` treetop entry, the Player Ship Wheel's `-5`/`-7`/`-9`/`-11`/`-13` sea routes, Nasrudin's `-2` Ring of Brodgar Void banishment, Arronax's `-22` party recruitment, and Kerghan's `-81` Vendigroth Device / `-71` final combat confrontation & Endgame Epilogue):
      ```sh
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "Tarant"
@@ -134,9 +170,12 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "Vendigroth Ruins"
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "Ring of Brodgar"
      ```
-   - **Allocate Character Points, save/load/delete full campaign save slots (`saveLoadWin`), or open HUD modals / send keys & clicks**:
+   - **Allocate Character Points & Skills, switch bottom drums / Logbook tabs, save/load/delete full campaign save slots (`saveLoadWin`), or open HUD modals / send keys & clicks**:
      ```sh
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --allocate charisma
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --allocate-skill persuasion
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --drum spells
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window records --book-tab BlessCurse
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window saves --save-slot void-exiles-legion
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --load-slot void-exiles-legion
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --delete-slot void-exiles-legion
