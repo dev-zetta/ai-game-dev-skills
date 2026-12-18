@@ -10,6 +10,7 @@ description: >-
   allocate all 16 skills and train Apprentice/Expert/Master tiers with NPC trainers,
   complete the 12 Ancient Pagan Gods altar chain culminating in Velorien,
   traverse elven and dark-elf treetop cities and multi-level dungeons,
+  plot dotted overland trails and resolve random road/wilderness encounters, inspect Local Town Map fog-of-war landmarks and pin custom Map Notes, repair worn gear and use Blacksmith/Wise Woman/Healer/Innkeeper services and tavern Gambling wagers, transfer and equip weapons & armor on companion Paperdolls and inspect companion Character Sheets,
   travel overland across sparse mountain/ocean/wastes streamed world sectors, sail ships across ocean routes, recruit companions across Dernholm, Black Root, Ashbury, Tarant, T'sen-Ang, the Temple of the Derian-Ka, and the Void exile islands, save and restore full campaign slots, banish into the Void and complete the Kerghan endgame epilogue, drive HUD modals, and visually
   inspect screenshots) and record or query Google Perfetto traces via
   PerfettoSQL (trace_processor_shell) using the openarcanum-playtest MCP server or CLI.
@@ -194,6 +195,30 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "Tulla"
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "Vendigroth Ruins"
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "Ring of Brodgar"
+     ```
+   - **Plot Dotted Overland Trails, Resolve Overland Random Encounters, & Inspect Local Town Map + Custom Map Notes (`travel` / `map` / `playtest_map`)**:
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "Tarant" --plot-only
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "Tarant" --trigger-encounter --encounter-kind molochean
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --resolve-encounter fight
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts map --mode local --add-note "Ristezze's Curios" --note-text "Check crash wreckage clues & Wise Woman outside."
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window records --book-tab Note
+     ```
+   - **Repair Worn Weapons & Armor, Pay for NPC Services (`Identify`, `Repair`, `Heal`, `Inn Bed`), & Gamble at Dice (`service` / `playtest_service`)**:
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts service --action repair-skill --item "Revolver" --pre-wear 14
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts service --action gamble --wager 100 --for-item --npc "Tavern Gambler"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts service --action identify --npc "Wise Woman"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts service --action merchant-repair --npc "Lloyd Gurloes"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts service --action heal --npc "Doc Roberts"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts service --action inn-bed --npc "Shrouded Hills Innkeeper"
+     ```
+   - **Inspect Companion `PDoll` Inventory & Character Sheets, Transfer Items, & Equip Follower Gear (`follower` / `playtest_follower`)**:
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts follower --action inspect-inventory --follower "Virgil"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts follower --action equip --follower "Virgil" --item "Balanced Sword"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts follower --action inspect-sheet --follower "Virgil"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts follower --action hero
      ```
    - **Allocate Character Points & Skills, switch bottom drums / Logbook tabs, save/load/delete full campaign save slots (`saveLoadWin`), or open HUD modals / send keys & clicks**:
      ```sh
