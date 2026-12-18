@@ -10,7 +10,7 @@ description: >-
   allocate all 16 skills and train Apprentice/Expert/Master tiers with NPC trainers,
   complete the 12 Ancient Pagan Gods altar chain culminating in Velorien,
   traverse elven and dark-elf treetop cities and multi-level dungeons,
-  plot dotted overland trails and resolve random road/wilderness encounters, inspect Local Town Map fog-of-war landmarks and pin custom Map Notes, repair worn gear and use Blacksmith/Wise Woman/Healer/Innkeeper services and tavern Gambling wagers, transfer and equip weapons & armor on companion Paperdolls and inspect companion Character Sheets,
+  plot dotted overland trails and resolve random road/wilderness encounters, book Steam Rail and Commercial Passenger Ship fast-travel tickets (with +45 Magick-Aptitude locomotive bans), inspect Local Town Map fog-of-war landmarks and pin custom Map Notes, summon magickal creatures and deploy/fold mechanical Automatons & Arachnids while managing clickable top-bar Maintained Spells, sustain and treat crippling Injuries, Scars & Venom with the Medical Heal skill, auto-unlock doors/safes from the Keyring and inspect earned retail Reputations, apply 7 Auto-Level Schemes on the Character Sheet, experience live Day/Night WebGPU lighting and 07:00-20:00 shopkeeper hours, repair worn gear and use Blacksmith/Wise Woman/Healer/Innkeeper services and tavern Gambling wagers, transfer and equip weapons & armor on companion Paperdolls and inspect companion Character Sheets,
   travel overland across sparse mountain/ocean/wastes streamed world sectors, sail ships across ocean routes, recruit companions across Dernholm, Black Root, Ashbury, Tarant, T'sen-Ang, the Temple of the Derian-Ka, and the Void exile islands, save and restore full campaign slots, banish into the Void and complete the Kerghan endgame epilogue, drive HUD modals, and visually
   inspect screenshots) and record or query Google Perfetto traces via
   PerfettoSQL (trace_processor_shell) using the openarcanum-playtest MCP server or CLI.
@@ -203,6 +203,27 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --resolve-encounter fight
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts map --mode local --add-note "Ristezze's Curios" --note-text "Check crash wreckage clues & Wise Woman outside."
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window records --book-tab Note
+     ```
+   - **Book Steam Rail & Commercial Passenger Ship Fast-Travel Tickets (`travel --fast-travel`)** (enforces original *Arcanum*'s `+45` Magick-Aptitude Steam Train boarding ban while permitting commercial passenger ships across Tarant, Black Root, Ashbury, Caladon, and Isle of Despair):
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --fast-travel "train:tarant-ashbury"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --fast-travel "caladon" --transit-kind ship
+     ```
+   - **Summon Magickal Creatures, Cancel Maintained Spells (`IntTop` `splslt1..5`), & Deploy/Fold Mechanical Automatons & Arachnids**:
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts spell --action cast --spell "Orcish Champion"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts service --action deploy-construct --item "Steam Automaton"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts spell --action cancel-maintained --spell "Orcish Champion"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts service --action dismiss-ally --item "Automaton"
+     ```
+   - **Treat Crippling Injuries, Battle Scars & Venom (`Heal` skill / Logbook `EgoInjure`), Auto-Unlock via Keyring (`Keys`), & Apply Auto-Level Schemes / Check Nighttime Shop Hours**:
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts service --action inflict-injury --injury crippled-arm --poison 25
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window records --book-tab EgoInjure
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts service --action medical-heal
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window character --auto-level elemental-mage --grant-xp 3500
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts rest --kind until-evening
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --open-barter "Ristezze"
      ```
    - **Repair Worn Weapons & Armor, Pay for NPC Services (`Identify`, `Repair`, `Heal`, `Inn Bed`), & Gamble at Dice (`service` / `playtest_service`)**:
      ```sh
