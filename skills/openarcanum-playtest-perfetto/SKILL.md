@@ -10,7 +10,7 @@ description: >-
   allocate all 16 skills and train Apprentice/Expert/Master tiers with NPC trainers,
   complete the 12 Ancient Pagan Gods altar chain culminating in Velorien,
   traverse elven and dark-elf treetop cities and multi-level dungeons,
-  plot dotted overland trails and resolve random road/wilderness encounters, book Steam Rail and Commercial Passenger Ship fast-travel tickets (with +45 Magick-Aptitude locomotive bans), inspect Local Town Map fog-of-war landmarks and pin custom Map Notes, summon magickal creatures and deploy/fold mechanical Automatons & Arachnids while managing clickable top-bar Maintained Spells, sustain and treat crippling Injuries, Scars & Venom with the Medical Heal skill, auto-unlock doors/safes from the Keyring and inspect earned retail Reputations, apply 7 Auto-Level Schemes on the Character Sheet, experience live Day/Night WebGPU lighting and 07:00-20:00 shopkeeper hours, repair worn gear and use Blacksmith/Wise Woman/Healer/Innkeeper services and tavern Gambling wagers, transfer and equip weapons & armor on companion Paperdolls and inspect companion Character Sheets,
+  plot dotted overland trails and resolve random road/wilderness encounters, book Steam Rail and Commercial Passenger Ship fast-travel tickets (with +45 Magick-Aptitude locomotive bans), inspect Local Town Map fog-of-war landmarks and pin custom Map Notes, summon magickal creatures and deploy/fold mechanical Automatons & Arachnids while managing clickable top-bar Maintained Spells, sustain and treat crippling Injuries, Scars & Venom with the Medical Heal skill, auto-unlock doors/safes from the Keyring and inspect earned retail Reputations, apply 7 Auto-Level Schemes on the Character Sheet, experience live Day/Night WebGPU lighting and 07:00-20:00 shopkeeper hours, manage Multiplayer Co-op Party dialogue votes & camp ready-checks and the 5-bus WebAudio mixer, compare matched 800x600 UI screens side-by-side against original Wine Arcanum.exe 1.0.7.4, record synchronized in-engine Gameplay Video (.mp4) + 3-lane MicroProfiler (.trace.json / .recording.json) captures, repair worn gear and use Blacksmith/Wise Woman/Healer/Innkeeper services and tavern Gambling wagers, transfer and equip weapons & armor on companion Paperdolls and inspect companion Character Sheets,
   travel overland across sparse mountain/ocean/wastes streamed world sectors, sail ships across ocean routes, recruit companions across Dernholm, Black Root, Ashbury, Tarant, T'sen-Ang, the Temple of the Derian-Ka, and the Void exile islands, save and restore full campaign slots, banish into the Void and complete the Kerghan endgame epilogue, drive HUD modals, and visually
   inspect screenshots) and record or query Google Perfetto traces via
   PerfettoSQL (trace_processor_shell) using the openarcanum-playtest MCP server or CLI.
@@ -264,6 +264,36 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
    ```sh
    node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts stop
    ```
+
+## Synchronized In-Engine Gameplay Video (`.mp4`) + 3-Lane MicroProfiler Capture
+
+Record live WebGPU + `#gui` gameplay video directly through a zero-temp-file `ffmpeg` H.264 stream **time-synchronized with all 3 MicroProfiler lanes (`renderer`, `authority`, `host`)** (also available live in-game via the bottom Dev Toolbar `● REC` toggle):
+
+1. **Record a bounded Gameplay Video + 3-Lane MicroProfiler session**:
+   ```sh
+   node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts record-start \
+     --out-dir 2026-12-18-video-profile --name shrouded-hills-run --fps 10 --max-duration 30
+   node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts walk --x 84160 --y 90225
+   node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts record-stop
+   ```
+2. **Correlate MicroProfiler worst frame/tick spikes directly to `.mp4` video timecodes & extract spike keyframes**:
+   ```sh
+   node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts record-analyze \
+     --recording local-data/research/2026-12-18-video-profile/shrouded-hills-run.recording.json \
+     --extract-spikes
+   ```
+
+## Side-by-Side `800×600` Visual Parity Verification Against Original `Arcanum.exe`
+
+Capture OpenArcanum in native `800×600` parity framing (`IntTop` `0..44` + `Modal` `44..444` + `IntBottom` `444..600`) and generate a 3-panel `[Original Wine Arcanum.exe 800×600 | OpenArcanum WebGPU 800×600 | Pixel Diff Heatmap & UI Chrome Match %]` triptych:
+
+```sh
+node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts parity-compare \
+  --screen character --out-dir 2026-12-18-oracle-parity
+node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts parity-compare \
+  --screen inventory --out-dir 2026-12-18-oracle-parity
+```
+Always visually inspect the generated `*-parity-triptych.png` files and run `oracle.py stop` + `oracle.py verify-source` after any live Wine Oracle session.
 
 ## Google Perfetto Recording & PerfettoSQL Analysis
 
