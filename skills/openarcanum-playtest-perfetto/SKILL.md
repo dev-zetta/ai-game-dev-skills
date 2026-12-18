@@ -1,9 +1,10 @@
 ---
 name: openarcanum-playtest-perfetto
 description: >-
-  Interactively playtest OpenArcanum live on WebGPU (walk around, talk to NPCs,
+  Interactively playtest OpenArcanum live on WebGPU (create custom heroes across all 8 races, 18 backgrounds, and the Starting Equipment Shop, walk around, talk to NPCs,
   advance quests, open building doors with roof cutaways, barter with merchants,
-  loot corpses and chests, equip items, examine quest clues and books, fight monsters,
+  loot corpses and chests, equip items, examine quest clues and books, fight monsters in Real-Time or Turn-Based AP combat with ranged Firearms/Bows, Called Shots, and Backstab,
+  use stealth and thievery skills (Prowl, Pick Locks, Pick Pocket, Spot & Disarm Traps), spend Fate Points across all 12 powers, rest and camp with danger checks,
   learn and cast spells across all 16 Magick Colleges on live world targets,
   learn and craft across all 8 Technological Disciplines and Found Schematics,
   allocate all 16 skills and train Apprentice/Expert/Master tiers with NPC trainers,
@@ -40,14 +41,19 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
 
 ## Interactive Live Gameplay Workflow
 
-1. **Launch a persistent WebGPU session** (add `--show` for a visible desktop window):
+1. **Launch a persistent WebGPU session & start a Pregen or Custom Hero** (supports all 8 races, 12 race/gender pairs, 18 eligible backgrounds, portrait matching, and the Starting Equipment Shop):
    ```sh
    cd OpenArcanum
    node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts launch
+   # Pregen hero:
    node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts start-game --mode pregen --pregen-index 0
+   # Or Custom Hero + Starting Equipment Shop (add --pause-at-chargen to screenshot chargen first):
+   node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts start-game \
+     --mode custom --hero-name "Silas Vance" --race "Human" --gender "Male" \
+     --background "Bandit" --shop-items "Revolver,Bullets (20),Lockpicks"
    ```
 2. **Inspect live game state (`status`)**:
-   - Returns `phase`, `renderer` (`webgpu` + GPU adapter), `mapId`, `activeWindow`, `activeBottomDrum` (`dialogPanel`, `spellsPanel`, `schematicsPanel`, `inventoryPanel`), `hero` (`tile`, `hp`, `fatigue`, `gold`, `level`, `xp`, `unspentPoints`, `aptitude`, `charisma`, `attributes`, `skills` with `ranks` and `training`, `knownSpells`, `maintainedSpells`, `disciplines`, `knownSchematics`, `blessings`, `completedAltars`), `activeDialogue` (with clickable `options`, including Troika `Q:<questId>` dynamic `[npc 300]` quest-line macros, `T:<idx1>,<idx2>` dynamic Apprentice trainer expansions, and `@PCNAME@` substitution), `openLoot`, `openBarter` (merchant gold, buy `offers`, and `sellOffers`), `inventory`, `equipped`, `quests`, `recruitedFollowers`, `discoveredAreas`, `currentArea`, `storyState` (`0..24`), `saveSlots` (persisted full campaign save slots with map, location label, story state, hero level, and timestamp), `epilogue` (`completed`, `endingId`, `title`), `kills`, `xpEarned`, `nearbyEntities` (NPCs, corpses, chests, `Portal` doors with `portalOpen`, interactive `Scenery`/`Portal` sub-map transitions with `subMapTarget` and `subMapLabel`, Ancient Pagan Gods altars, interactive quest scenery like `The Dragon Pool` `b5b59aa0`, and ground items with resolved retail names and tile distances), and `diagnostics` (`errors`, `failedRequests`, `localServerState`, `localServerDiagnostics`).
+   - Returns `phase`, `renderer` (`webgpu` + GPU adapter), `mapId`, `activeWindow`, `activeBottomDrum` (`dialogPanel`, `spellsPanel`, `schematicsPanel`, `inventoryPanel`), `hero` (`tile`, `hp`, `fatigue`, `gold`, `level`, `xp`, `unspentPoints`, `aptitude`, `backgroundId`, `fatePoints`, `queuedFateAction`, `prowling`, `charisma`, `attributes`, `skills` with `ranks` and `training`, `knownSpells`, `maintainedSpells`, `disciplines`, `knownSchematics`, `blessings`, `completedAltars`), `combat` (`mode`, `inTurnBasedCombat`, `round`, `ap`, `maxAp`, `calledShot`), `calendar` (`day`, `hour`, `minute`), `activeDialogue` (with clickable `options`, including Troika `Q:<questId>` dynamic `[npc 300]` quest-line macros, `T:<idx1>,<idx2>` dynamic Apprentice trainer expansions, and `@PCNAME@` substitution), `openLoot`, `openBarter` (merchant gold, buy `offers`, and `sellOffers`), `inventory`, `equipped`, `quests`, `recruitedFollowers`, `discoveredAreas`, `currentArea`, `storyState` (`0..24`), `saveSlots` (persisted full campaign save slots with map, location label, story state, hero level, and timestamp), `epilogue` (`completed`, `endingId`, `title`), `kills`, `xpEarned`, `nearbyEntities` (NPCs, corpses, chests, `Portal` doors with `portalOpen`, interactive `Scenery`/`Portal` sub-map transitions with `subMapTarget` and `subMapLabel`, Ancient Pagan Gods altars, interactive quest scenery like `The Dragon Pool` `b5b59aa0`, and ground items with resolved retail names and tile distances), and `diagnostics` (`errors`, `failedRequests`, `localServerState`, `localServerDiagnostics`).
    ```sh
    node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts status
    ```
@@ -114,9 +120,28 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts item --item "Rusty Dagger"
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts item --item "Passport"
      ```
-   - **Fight hostile animals/monsters** (with equipped weapon + recruited followers):
+   - **Fight hostile animals/monsters in Real-Time or Turn-Based AP Combat, fire ranged Firearms/Bows with Ammo, aim Called Shots (`head`/`arms`/`legs`), & Backstab**:
      ```sh
-     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts attack --target 84C3D675
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts attack --combat-mode turn-based
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts attack --target "Ailing Wolf" --called-shot head
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts attack --end-turn
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts attack --combat-mode realtime
+     ```
+   - **Use Stealth & Thievery skills on live `.oamod` world entities (`thievery` / `playtest_thievery`)** (`prowl`, `lockpick` on doors/chests, `pickpocket` on NPCs, `spot-traps`, `disarm-trap`):
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts thievery --action prowl --enabled true
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts thievery --action lockpick --target CF01DFA8
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts thievery --action pickpocket --target "Ristezze"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts thievery --action spot-traps
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts thievery --action disarm-trap
+     ```
+   - **Award & spend Fate Points (`fateWin` / `playtest_fate`) and Rest / Make Camp (`restWin` / `playtest_rest`)**:
+     ```sh
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts fate --action award --deed "deed:shrouded-hills-hero"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window fate
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts fate --action queue --power critical-hit
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window rest
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts rest --kind until-morning
      ```
    - **Learn & cast spells across all 16 Magick Colleges (`spell` / `playtest_spell`)** (offensive world-target arcane damage, corpse & XP generation, party healing/resurrection, `Unlocking Cantrip` on `Portal` doors & `Container` chests, `Divine Magic` item identification, and `Teleport` overland materialization):
      ```sh
