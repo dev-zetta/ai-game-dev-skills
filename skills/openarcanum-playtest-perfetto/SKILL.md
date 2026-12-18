@@ -5,7 +5,7 @@ description: >-
   advance quests, open building doors with roof cutaways, barter with merchants,
   loot corpses and chests, equip items, examine quest clues and books, fight monsters,
   traverse elven and dark-elf treetop cities and multi-level dungeons,
-  travel overland across sparse mountain/ocean/wastes streamed world sectors, sail ships across ocean routes, banish into the Void and complete the Kerghan endgame epilogue, drive HUD modals, and visually
+  travel overland across sparse mountain/ocean/wastes streamed world sectors, sail ships across ocean routes, recruit companions across Dernholm, Black Root, Ashbury, Tarant, T'sen-Ang, the Temple of the Derian-Ka, and the Void exile islands, save and restore full campaign slots, banish into the Void and complete the Kerghan endgame epilogue, drive HUD modals, and visually
   inspect screenshots) and record or query Google Perfetto traces via
   PerfettoSQL (trace_processor_shell) using the openarcanum-playtest MCP server or CLI.
 license: MIT
@@ -43,7 +43,7 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
    node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts start-game --mode pregen --pregen-index 0
    ```
 2. **Inspect live game state (`status`)**:
-   - Returns `phase`, `renderer` (`webgpu` + GPU adapter), `mapId`, `hero` (`tile`, `hp`, `fatigue`, `gold`, `level`, `xp`, `unspentPoints`, `charisma`), `activeDialogue` (with clickable `options`), `openLoot`, `openBarter` (merchant gold, buy `offers`, and `sellOffers`), `inventory`, `equipped`, `quests`, `recruitedFollowers`, `discoveredAreas`, `currentArea`, `storyState` (`0..24`), `epilogue` (`completed`, `endingId`, `title`), `kills`, `xpEarned`, `nearbyEntities` (NPCs, corpses, chests, `Portal` doors with `portalOpen`, interactive `Scenery`/`Portal` sub-map transitions with `subMapTarget` and `subMapLabel`, and ground items with resolved retail names and tile distances), and `diagnostics` (`errors`, `failedRequests`, `localServerState`, `localServerDiagnostics`).
+   - Returns `phase`, `renderer` (`webgpu` + GPU adapter), `mapId`, `hero` (`tile`, `hp`, `fatigue`, `gold`, `level`, `xp`, `unspentPoints`, `charisma`), `activeDialogue` (with clickable `options`, including Troika `Q:<questId>` dynamic `[npc 300]` quest-line macros and `@PCNAME@` substitution), `openLoot`, `openBarter` (merchant gold, buy `offers`, and `sellOffers`), `inventory`, `equipped`, `quests`, `recruitedFollowers`, `discoveredAreas`, `currentArea`, `storyState` (`0..24`), `saveSlots` (persisted full campaign save slots with map, location label, story state, hero level, and timestamp), `epilogue` (`completed`, `endingId`, `title`), `kills`, `xpEarned`, `nearbyEntities` (NPCs, corpses, chests, `Portal` doors with `portalOpen`, interactive `Scenery`/`Portal` sub-map transitions with `subMapTarget` and `subMapLabel`, interactive quest scenery like `The Dragon Pool` `b5b59aa0`, and ground items with resolved retail names and tile distances), and `diagnostics` (`errors`, `failedRequests`, `localServerState`, `localServerDiagnostics`).
    ```sh
    node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts status
    ```
@@ -62,7 +62,7 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target e27b1a317a071b4126e2206d4fa03a1
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts walk --x 84155 --y 90228
      ```
-   - **Traverse multi-level sub-map dungeons, mansions, dwarven strongholds, temples, tombs, mage sanctuaries, Vendigroth vaults, Void islands & elven/dark-elf treetop cities (`Trap Door`, `Ladder`, `Grand Stairs`, `Mine Entrance`, `Dwarven Stairs`, `Wheel Clan Hidden Entrance`, `Secret Stone Passage`, `Qintarra Guard` `-7` entry, `Queen's Chambers Door`, `T'sen-Ang Tree Lift`, `M'in Gorad's Sanctum`, `First Panarii Temple Entrance`, `Catacomb Stairs`, `Mannox's Stone Vault`, `Tulla Sanctum Entrance`, `Simeon Tor's Sanctum Door`, `Vendigroth Subterranean Entrance`, `Vendigroth Deep Vault Stairs`, `Void Arrival Teleporter`, `Arronax's Prison Entrance`, `Cave of Kryggird's Falchion Entrance`, `Kerghan's Castle Gate`, `Kerghan's Sanctum Teleporter`)** (dynamically loads and streams matched `3x3` sector windows across both `AuthorityServer` and `ClientEngine` for `PSchuylers Lev 1..3-fixed`, `Bates Mansion Lev 1..2`, the 36-sector 3-level `BMC` Black Mountain Clan mines, the sparse 12×12 multi-tier `Wheel Clan` dwarven city, the 12-sector streamed `Qintarra` treetop city + `Qintarra-Queens Chambers`, `Stillwater Giants Cave`, the `T'sen-Ang` Dark Elf treetop walkways + M'in Gorad's Sanctum, `Caladon-Panarrii Temple` + Nasrudin's Crypt & K'an Hua's wing, `Mannox's Hole` beneath Roseborough, `Tulla Interior` + Simeon Tor's northern sanctum, the 64×64 5-level `Vendigroth Underground` down to the Bottom Vault (`The Vendigroth Device`), and the 33×33 `Void` islands + `VOID - Arronax's Interior`, `Void - Cave Of Kriggyrd's Falchion`, and `VOID-Kerghans Castle` Inner Throne Sanctum — preserving `78x39` suspension-bridge `Facade` anchors (`ElfBridge1` / `DarkElf-Bridge1`), dual-ambient `LightLayer` targets, story-heartbeat NPC unhiding/hiding (`Myrth`, `Raven`, `M'in Gorad`, `Alexander`, `Hadrian`, `Gunther Willhelm`, `Edward Teach`, `Ship Builder`, `Pelojian`, `Nasrudin` at Ring of Brodgar, `Arronax`'s magickal shell, `Kryggird's Falchion` altar), and departed floor-tile `Sprite` eviction):
+   - **Traverse multi-level sub-map dungeons, royal palaces, mansions, dwarven strongholds, temples, tombs, mage sanctuaries, Vendigroth vaults, Void exile islands & elven/dark-elf treetop cities (`Trap Door`, `Ladder`, `Grand Stairs`, `Mine Entrance`, `Dernholm Castle Entrance`, `Dernholm Pits`, `Castle Caladon Entrance`, `Ashbury Haunted Castle`, `Temple of the Derian-Ka`, `Dungeon of the Dragon Pool`, `Vollinger's Basement`, `Dwarven Stairs`, `Wheel Clan Hidden Entrance`, `Secret Stone Passage`, `Qintarra Guard` `-7` entry, `Queen's Chambers Door`, `T'sen-Ang Tree Lift`, `M'in Gorad's Sanctum`, `First Panarii Temple Entrance`, `Catacomb Stairs`, `Mannox's Stone Vault`, `Tulla Sanctum Entrance`, `Simeon Tor's Sanctum Door`, `Vendigroth Subterranean Entrance`, `Vendigroth Deep Vault Stairs`, `Void Arrival Teleporter`, `Void Exile Teleporters` for `Gorgoth`, `Kraka-tur` & `The Bane of Kree`, `Arronax's Prison Entrance`, `Cave of Kryggird's Falchion Entrance`, `Kerghan's Castle Gate`, `Kerghan's Sanctum Teleporter`)** (dynamically loads and streams matched `3x3` sector windows across both `AuthorityServer` and `ClientEngine` for `PSchuylers Lev 1..3-fixed`, `Bates Mansion Lev 1..2`, `Dernholm-Castle`, `Dernholm Pits`, `Caladon-Castle Main Floor`, `Ashbury Haunted Castle`, `Temple of the Derian Ka`, `Dungeon of the Dragon Pool`, `Vollingers Basement`, the 36-sector 3-level `BMC` Black Mountain Clan mines, the sparse 12×12 multi-tier `Wheel Clan` dwarven city, the 12-sector streamed `Qintarra` treetop city + `Qintarra-Queens Chambers`, `Stillwater Giants Cave`, the `T'sen-Ang` Dark Elf treetop walkways + M'in Gorad's Sanctum, `Caladon-Panarrii Temple` + Nasrudin's Crypt & K'an Hua's wing, `Mannox's Hole` beneath Roseborough, `Tulla Interior` + Simeon Tor's northern sanctum, the 64×64 5-level `Vendigroth Underground` down to the Bottom Vault (`The Vendigroth Device`), and the 33×33 `Void` islands — including Gorgoth's, Kraka-tur's, and The Bane of Kree's exile islands + `VOID - Arronax's Interior`, `Void - Cave Of Kriggyrd's Falchion`, and `VOID-Kerghans Castle` Inner Throne Sanctum — preserving `78x39` suspension-bridge `Facade` anchors (`ElfBridge1` / `DarkElf-Bridge1`), dual-ambient `LightLayer` targets, story-heartbeat NPC unhiding/hiding (`Myrth`, `Raven`, `M'in Gorad`, `Alexander`, `Hadrian`, `Gunther Willhelm`, `Edward Teach`, `Ship Builder`, `Pelojian`, `Nasrudin` at Ring of Brodgar, `Torian Kel` skeleton-to-warrior Dragon's Blood revival, `Sebastian`, `Franklin Payne`, `Worthless Mutt` rescue, `Arronax`'s magickal shell, `Kryggird's Falchion` altar), and departed floor-tile `Sprite` eviction):
      ```sh
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target c0d77f6cacdf
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 1ee452ff7e59
@@ -78,7 +78,15 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target c2f688ff825b
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 13c1320e
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 90f1db7c2aeb
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 6bb874b6
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 3E9554C7
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 88889bce
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 546aa826
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 62fa3366
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 707ba1a90444
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target fc50a527
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 70569ebd
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 79041b21
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 9e4198b75dcb
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 06cd41f7577c
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts interact --target 4f54b2b27fe4
@@ -126,9 +134,12 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "Vendigroth Ruins"
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts travel --destination "Ring of Brodgar"
      ```
-   - **Allocate Character Points or open HUD modals / send keys & clicks**:
+   - **Allocate Character Points, save/load/delete full campaign save slots (`saveLoadWin`), or open HUD modals / send keys & clicks**:
      ```sh
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --allocate charisma
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window saves --save-slot void-exiles-legion
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --load-slot void-exiles-legion
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --delete-slot void-exiles-legion
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window inventory
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window records
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts ui --window overland
