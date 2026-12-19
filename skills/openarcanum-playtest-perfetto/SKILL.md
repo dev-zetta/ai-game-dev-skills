@@ -121,12 +121,16 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts item --item "Rusty Dagger"
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts item --item "Passport"
      ```
-   - **Fight hostile animals/monsters in Real-Time or Turn-Based AP Combat, fire ranged Firearms/Bows with Ammo, aim Called Shots (`head`/`arms`/`legs`), & Backstab**:
+   - **Fight hostile animals/monsters in Real-Time or Turn-Based AP Combat, fire ranged Firearms/Bows with Ammo, aim Called Shots (`head`/`arms`/`legs`), Backstab, Critical Hits/Misses, & Running Fatigue / Unconscious Knockout**:
      ```sh
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts attack --combat-mode turn-based
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts attack --target "Ailing Wolf" --called-shot head
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts attack --target "Ailing Wolf" --critical self-hit
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts attack --target "Ailing Wolf" --critical knockdown
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts attack --end-turn
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts attack --combat-mode realtime
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts stamina --gait run --amount 40
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts stamina --recover --amount 20
      ```
    - **Use Stealth & Thievery skills on live `.oamod` world entities (`thievery` / `playtest_thievery`)** (`prowl`, `lockpick` on doors/chests, `pickpocket` on NPCs, `spot-traps`, `disarm-trap`):
      ```sh
