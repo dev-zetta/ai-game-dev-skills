@@ -116,10 +116,13 @@ All binaries, traces, and screenshots remain inside ignored `OpenArcanum/local-d
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts loot --action take-all
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts loot --action close
      ```
-   - **Equip gear onto the Paperdoll, examine quest documents, or consume items**:
+   - **Equip gear onto the Paperdoll, examine quest documents, check 7-band Encumbrance, or drink Potions & Tech Tonics (`Healing Salve`, `Fatigue Restorer`, `Poison Cure`, `Potion of Haste`)**:
      ```sh
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts item --item "Rusty Dagger"
      node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts item --item "Passport"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts consumable --stone 2100
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts consumable --item "Fatigue Restorer"
+     node scripts/with-local-tmp.mts node scripts/playtest/playtest.mts consumable --item "Potion of Haste"
      ```
    - **Fight hostile animals/monsters in Real-Time or Turn-Based AP Combat, fire ranged Firearms/Bows with Ammo, aim Called Shots (`head`/`arms`/`legs`), Backstab, Critical Hits/Misses, & Running Fatigue / Unconscious Knockout**:
      ```sh
